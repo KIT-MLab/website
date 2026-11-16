@@ -364,8 +364,8 @@ export const OVERFIT_PHASE = 1800;
 
 /** 「学習用の損失 …」の下に「テスト用の損失 …」を添える（① のときは空行のまま高さをそろえる） */
 export function overfitMiniHtml(F: OverfitFit, showTest: boolean): string {
-  const te = showTest ? `テスト用の損失 ${f1(F.te, 1)}` : '&nbsp;';
-  return `学習用の損失 ${f1(F.tr, 1)}<br><span class="kit-p3__te">${te}</span>`;
+  const te = showTest ? `テストデータの損失 ${f1(F.te, 1)}` : '&nbsp;';
+  return `訓練データの損失 ${f1(F.tr, 1)}<br><span class="kit-p3__te">${te}</span>`;
 }
 
 export function drawOverfit(P: PlotBox, F: OverfitFit, showTest: boolean, prefix: string): string {

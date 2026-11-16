@@ -14,7 +14,7 @@ import { OVERFIT_FITS, OVERFIT_PLOT, drawOverfit, overfitMiniHtml, svgWrap } fro
 interface Props {
   caption?: string;
 }
-const { caption = '曲線を学習用の6人に合わせる' } = Astro.props;
+const { caption = '曲線を訓練データの6人に合わせる' } = Astro.props;
 
 const id = nextId('overfit');
 ---
@@ -27,13 +27,13 @@ const id = nextId('overfit');
         <svg class="kit-secant__stop" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" /></svg>
         <svg class="kit-secant__play" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 1.8 L14 8 L3.5 14.2 Z" /></svg>
       </button>
-      <span class="kit-p3__state" data-state><span class="kit-p3__phase">① 学習用だけ</span></span>
+      <span class="kit-p3__state" data-state><span class="kit-p3__phase">① 訓練データだけ</span></span>
     </div>
 
     <ul class="kit-secant__legend">
-      <li><i class="kit-p3__sw-dot is-ink"></i>学習用 6人</li>
-      <li><i class="kit-p3__sw-dot is-hollow"></i>テスト用 24人</li>
-      <li><i class="kit-secant__sw is-shu"></i>学習用に合わせた曲線</li>
+      <li><i class="kit-p3__sw-dot is-ink"></i>訓練データ 6人</li>
+      <li><i class="kit-p3__sw-dot is-hollow"></i>テストデータ 24人</li>
+      <li><i class="kit-secant__sw is-shu"></i>訓練データに合わせた曲線</li>
       <li><i class="kit-p3__sw-resid"></i>点と曲線の差</li>
       <li>横は勉強時間、縦は点数</li>
     </ul>
@@ -73,7 +73,7 @@ const id = nextId('overfit');
         );
         minis[i].innerHTML = overfitMiniHtml(F, ph === 1);
       });
-      state.innerHTML = `<span class="kit-p3__phase">${ph === 0 ? '① 学習用だけ' : '② テスト用も出す'}</span>`;
+      state.innerHTML = `<span class="kit-p3__phase">${ph === 0 ? '① 訓練データだけ' : '② テストデータも出す'}</span>`;
     }
 
     setupTicker({
