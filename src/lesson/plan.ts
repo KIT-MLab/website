@@ -172,7 +172,7 @@ export const PLAN: PlanRow[] = [
     goal: '',
     teach: { label: '全部は試せない', lessons: ['python-12-count'] },
     together: [{ lesson: 'python-13-descent' }],
-    // 前提（傾き・微分の符号）は第10章1〜3節。集まりでは短く入れる
+    // 前提（傾き・微分係数の符号）は第10章1〜3節。集まりでは短く入れる
     before: { lessons: ['python-10-rate', 'python-10-derivative', 'python-10-direction'] },
     after: { lessons: ['python-13-descent'] },
   },

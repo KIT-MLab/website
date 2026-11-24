@@ -1,9 +1,9 @@
 ---
 id: python-05-return
 chapter: 05-function
-title: returnで値を持ち帰る
+title: returnで値を返す
 minutes: 14
-terms: [return]
+terms: [return, 戻り値]
 ---
 
 {/* 困る例 */}
@@ -27,7 +27,7 @@ print(result + 10)`}
 
 1行目の `def average(a, b):` は関数の定義です。2行目の `return (a + b) / 2` がこの節の新しい書き方です。
 
-`return` は、計算した値を呼び出した場所に持ち帰ります。ここで関数の実行は終わり、それより後の行には進みません。
+`return` は、計算した値を呼び出した場所に返します。この返された値を戻り値と呼びます。ここで関数の実行は終わり、それより後の行には進みません。
 
 4行目の `result = average(80, 90)` で、返ってきた値を `result` という変数に入れています。5行目のように、受け取った値をそのあとの計算に使えます。
 

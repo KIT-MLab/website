@@ -20,7 +20,7 @@ for i in range(count):
         print(f"平均{averages[i]}点 不合格")
     print(diffs[i])
     if weighted[i] >= threshold:
-        print(f"配点平均{weighted[i]}点 合格")
+        print(f"加重平均{weighted[i]}点 合格")
     else:
-        print(f"配点平均{weighted[i]}点 不合格")
+        print(f"加重平均{weighted[i]}点 不合格")
     print(deviation[i])

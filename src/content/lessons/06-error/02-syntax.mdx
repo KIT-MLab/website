@@ -3,7 +3,7 @@ id: python-06-syntax
 chapter: 06-error
 title: SyntaxErrorとNameError
 minutes: 16
-terms: [SyntaxError, NameError]
+terms: [SyntaxError, 構文, 構文エラー, NameError]
 nobuild: この章は直す章である。構文と名前の誤りを読んで直すのが仕事で、新しく組む課題はこの節の理解を確かめない
 ---
 
@@ -31,11 +31,11 @@ print(f"くだものは{aple + orange}個です")`}
 
 {/* 説明 */}
 
-SyntaxErrorは、Pythonが実行を始める前に、文の形を読み取れないときに出ます。コロンの不足やかっこの閉じ忘れ、全角の記号がおもな原因です。SyntaxErrorが出るプログラムは、1行も実行されません。
+SyntaxErrorは、Pythonが実行を始める前に、構文（コードの書き方の決まり）を読み取れないときに出ます。この種類のエラーを構文エラーと呼びます。コロンの不足やかっこの閉じ忘れ、全角の記号がおもな原因です。SyntaxErrorが出るプログラムは、1行も実行されません。
 
 1つ目の例では、3行目の最後の `）` が全角なので、`invalid character`（使えない文字）と出ました。
 
-NameErrorは、文の形は正しいのに、実行の途中で使った名前が見つからないときに出ます。2つ目の例のように、`apple` を `aple` と綴り間違えると起こります。`print` を `pirnt` と書き間違えても、同じNameErrorになります。
+NameErrorは、構文は正しいのに、実行の途中で使った名前が見つからないときに出ます。2つ目の例のように、`apple` を `aple` と綴り間違えると起こります。`print` を `pirnt` と書き間違えても、同じNameErrorになります。
 
 インデントの誤りもSyntaxErrorの仲間で、画面には `IndentationError` という名前で出ます。1つ直すと、そのあとの行にある別のSyntaxErrorが出ることもあります。
 
