@@ -917,6 +917,12 @@ export const SYNTAX_CATEGORIES: SyntaxCategory[] = [
         since: 'python-13-linear',
       },
       {
+        code: 'x = np.array([1.0, 2.0])\ny = np.array([3.0, 5.0])\na = 1.0\nb = 0.0\npred = a * x + b\na = a - 0.1 * np.mean(2 * (pred - y) * x)\nb = b - 0.1 * np.mean(2 * (pred - y))\nprint(a, b)',
+        result: '1.8 0.5',
+        note: 'a と b を、同じ予測から求めた勾配で更新する（学習率 0.1）',
+        since: 'python-13-linear',
+      },
+      {
         code: 'hours = np.array([2, 3])\nsleep = np.array([6, 7])\nX = np.array([hours, sleep]).T\nprint(X)',
         result: '[[2 6]\n [3 7]]',
         note: '入力を並べて転置し、1人ぶんを1行にする',
@@ -932,6 +938,12 @@ export const SYNTAX_CATEGORIES: SyntaxCategory[] = [
         code: 'X = np.array([[1, 2], [3, 4]])\nerr = np.array([1, -1])\nprint(X.T @ err * 2 / len(err))',
         result: '[-2. -2.]',
         note: 'w の勾配 X.T @ (予測 - 実際の値) * 2 / n',
+        since: 'python-13-multi',
+      },
+      {
+        code: 'X = np.array([[1, 2], [3, 4]])\ny = np.array([5, 6])\nw = np.array([0.0, 0.0])\nb = 0.0\npred = X @ w + b\nw = w - 0.1 * (X.T @ (pred - y) * 2 / len(y))\nb = b - 0.1 * np.mean(2 * (pred - y))\nprint(w)\nprint(b)',
+        result: '[2.3 3.4]\n1.1',
+        note: 'w と b を、同じ予測から求めた勾配で更新する（b の勾配は第13章3節と同じ np.mean(2 * (予測 - 実際の値))）',
         since: 'python-13-multi',
       },
       {
