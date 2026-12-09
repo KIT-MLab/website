@@ -73,10 +73,10 @@ if ones >= zeros:
 else:
     baseline = zeros / len(y_test)
 
-hit = np.sum((pred_test == 1) & (y_test == 1))
-miss = np.sum((pred_test == 0) & (y_test == 1))
-false_alarm = np.sum((pred_test == 1) & (y_test == 0))
-correct_reject = np.sum((pred_test == 0) & (y_test == 0))
+tp = np.sum((pred_test == 1) & (y_test == 1))
+fn = np.sum((pred_test == 0) & (y_test == 1))
+fp = np.sum((pred_test == 1) & (y_test == 0))
+tn = np.sum((pred_test == 0) & (y_test == 0))
 
 print(round(loss_before, 3))
 print(round(loss_after, 3))
@@ -85,7 +85,7 @@ print(round(b, 2))
 print(pred_test)
 print(round(accuracy, 2))
 print(round(baseline, 2))
-print(hit, miss, false_alarm, correct_reject)`}
+print(tp, fn, fp, tn)`}
   out={`0.693
 0.049
 [4.95 1.56]
@@ -132,18 +132,18 @@ print(hit, miss, false_alarm, correct_reject)`}
 >
 この節の最初のコードの3〜6行目のデータを、そのまま使ってください。データは、30人の勉強時間・睡眠時間・点数と、60点以上を1にした合否です。
 
-入力の種で30人を並べ替え、先頭の24人を訓練データ、残りの6人をテストデータに分けます。勉強時間と睡眠時間は、訓練データの平均と標準偏差で、訓練データとテストデータの両方を標準化します。
+入力のシードで30人を並べ替え、先頭の24人を訓練データ、残りの6人をテストデータに分けます。勉強時間と睡眠時間は、訓練データの平均と標準偏差で、訓練データとテストデータの両方を標準化します。
 
 標準化した2つの入力で、ロジスティック回帰を学習してください。`w`は`[0, 0]`、`b`は`0`から始め、学習率は0.5、くり返しは300回です。
 
 テストデータの6人について、確率が0.5以上なら合格（1）、そうでなければ不合格（0）と予測します。この予測から、正解率とベースライン、4つの場合の人数を求めてください。正解率とベースラインは`round()`で小数第2位まで丸めます。
 
 <Input>
-- 1行目: 乱数の種（整数）
+- 1行目: 乱数のシード（整数）
 </Input>
 
 <Output>
-1行目に正解率、2行目にベースラインを表示します。3行目に、当たり・見逃し・空振り・正しく不合格の人数を、この順に空白で区切って表示します。
+1行目に正解率、2行目にベースラインを表示します。3行目に、真陽性・偽陰性・偽陽性・真陰性の人数を、この順に空白で区切って表示します。
 </Output>
 </Exercise>
 

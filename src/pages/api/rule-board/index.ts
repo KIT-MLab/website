@@ -58,9 +58,9 @@ export const POST: APIRoute = async ({ request }) => {
   if (!(await canUseRuleBoard(config.db, user, def))) return json({ error: 'この節は準備中です。' }, 403);
 
   // 運営として見ている間は出せない（第26章）。表はメンバーの画面に並ぶので、学習者として出す
-  if (isStaffUser(user)) return json({ error: '運営として見ている間は規則を出せません。' }, 403);
+  if (isStaffUser(user)) return json({ error: '運営として見ている間はルールを出せません。' }, 403);
   const description = readDescription(body.description);
-  if (description === null) return json({ error: `規則の説明を1〜${DESCRIPTION_MAX}字で書いてください。` }, 400);
+  if (description === null) return json({ error: `ルールの説明を1〜${DESCRIPTION_MAX}字で書いてください。` }, 400);
   const train = readPreds(body.train, TRAIN_SIZE);
   const test = readPreds(body.test, TEST_SIZE);
   if (train === null || test === null) return json({ error: '予測の形が違います。ページを読み込み直してください。' }, 400);

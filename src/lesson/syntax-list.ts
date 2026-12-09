@@ -818,17 +818,17 @@ export const SYNTAX_CATEGORIES: SyntaxCategory[] = [
     key: 'slope',
     name: '傾きと微分',
     entries: [
-      { code: 'print((80 - 65) / (6 - 3))', result: '5.0', note: '変化率（傾き）＝縦の変化÷横の変化', since: 'python-10-rate' },
+      { code: 'print((80 - 65) / (6 - 3))', result: '5.0', note: '平均変化率（傾き）＝縦の変化÷横の変化', since: 'python-10-rate' },
       {
         code: 'def f(x):\n    return x ** 2\n\nh = 0.0001\nprint(round((f(3 + h) - f(3)) / h, 2))',
         result: '6.0',
-        note: '微分係数を近似する（幅hを小さくした傾き）',
+        note: '数値微分（h だけ動かして求めた傾きで、微分係数を近似する）',
         since: 'python-10-derivative',
       },
       {
         code: 'def f(a, b):\n    return a ** 2 + 3 * b\n\nh = 0.0001\nprint(round((f(1 + h, 2) - f(1, 2)) / h, 2))',
         result: '2.0',
-        note: 'aについての偏微分を近似する（aだけ動かし、bは止める）',
+        note: 'a についての偏微分係数を数値微分で求める（a だけ動かし、b は止める）',
         since: 'python-10-partial',
       },
     ],
@@ -901,7 +901,7 @@ export const SYNTAX_CATEGORIES: SyntaxCategory[] = [
       {
         code: 'def f(x):\n    return (x - 3) ** 2\n\nbest_x = 0.0\nfor x in np.linspace(0, 4, 9):\n    if f(x) < f(best_x):\n        best_x = x\nprint(best_x)',
         result: '3.0',
-        note: '候補を全部試し、小さいものが出るたびに覚え直す',
+        note: '全探索（候補を全部試し、小さいものが出るたびに覚え直す）',
         since: 'python-12-search',
       },
       {
@@ -923,6 +923,19 @@ export const SYNTAX_CATEGORIES: SyntaxCategory[] = [
         since: 'python-13-linear',
       },
       {
+        code: 'x = np.array([1.0, 2.0])\ny = np.array([3.0, 5.0])\n\ndef loss(w):\n    return np.mean((w[0] * x + w[1] - y) ** 2)\n\nw = np.array([1.0, 0.0])\nh = 0.0001\nprint(round((loss(w + np.array([h, 0])) - loss(w)) / h, 2))',
+        result: '-8.0',
+        note: 'w[0] だけを h 動かし、w[0] についての偏微分係数を数値微分で求める',
+        since: 'python-13-linear',
+        also: ['python-14-logistic'],
+      },
+      {
+        code: 'x = np.array([1.0, 2.0])\ny = np.array([3.0, 5.0])\n\ndef grad(w):\n    pred = w[0] * x + w[1]\n    return np.array([np.mean(2 * (pred - y) * x), np.mean(2 * (pred - y))])\n\nw = np.array([1.0, 0.0])\nw = w - 0.1 * grad(w)\nprint(w)',
+        result: '[1.8 0.5]',
+        note: 'a と b をまとめた w を、grad(w) が返す勾配の配列で一度に更新する（学習率 0.1）',
+        since: 'python-13-linear',
+      },
+      {
         code: 'hours = np.array([2, 3])\nsleep = np.array([6, 7])\nX = np.array([hours, sleep]).T\nprint(X)',
         result: '[[2 6]\n [3 7]]',
         note: '入力を並べて転置し、1人ぶんを1行にする',
@@ -931,7 +944,7 @@ export const SYNTAX_CATEGORIES: SyntaxCategory[] = [
       {
         code: 'X = np.array([[2, 6], [3, 7]])\nw = np.array([1, 10])\nprint(X @ w + 5)',
         result: '[67 78]',
-        note: '入力が複数のときの予測 X @ w + b',
+        note: '重回帰の予測 X @ w + b',
         since: 'python-13-multi',
       },
       {
@@ -988,6 +1001,24 @@ export const SYNTAX_CATEGORIES: SyntaxCategory[] = [
         note: 'w の勾配 X.T @ (確率 - ラベル) / n',
         since: 'python-14-logistic',
       },
+      {
+        code: 'y = np.array([1, 0])\np = np.array([0.8, 0.3])\nprint(round(np.mean(p - y), 2))',
+        result: '0.05',
+        note: 'b の勾配 np.mean(確率 - ラベル)',
+        since: 'python-14-logistic',
+      },
+      {
+        code: 'y = np.array([1, 0])\np = np.array([0.8, 0.3])\nprint(round(np.mean(-(y * np.log(p) + (1 - y) * np.log(1 - p))), 3))',
+        result: '0.29',
+        note: '交差エントロピーの平均（全員ぶんの損失を1つの数にする）',
+        since: 'python-14-logistic',
+      },
+      {
+        code: 'X = np.array([[1.0, 2.0], [3.0, 4.0]])\ny = np.array([1, 1])\nw = np.array([0.0, 0.0])\nb = 0.0\np = 1 / (1 + np.exp(-(X @ w + b)))\ngw = X.T @ (p - y) / len(y)\ngb = np.mean(p - y)\nw = w - 0.1 * gw\nb = b - 0.1 * gb\nprint(w)\nprint(b)',
+        result: '[0.1  0.15]\n0.05',
+        note: 'w と b を、勾配 gw・gb に学習率を掛けて引いて更新する（学習率 0.1）',
+        since: 'python-14-logistic',
+      },
     ],
   },
   {
@@ -1009,7 +1040,7 @@ export const SYNTAX_CATEGORIES: SyntaxCategory[] = [
       {
         code: 'pred = np.array([1, 0, 1, 1])\ny = np.array([1, 0, 0, 1])\nprint((pred == y).mean())',
         result: '0.75',
-        note: '正解率（予想とラベルが一致した割合）',
+        note: '正解率（予測とラベルが一致した割合）',
         since: 'python-15-accuracy',
       },
       {
@@ -1070,7 +1101,7 @@ export const SYNTAX_CATEGORIES: SyntaxCategory[] = [
     entries: [
       { code: 'from sklearn.tree import DecisionTreeClassifier', result: '', note: 'scikit-learn（モジュールの名前は sklearn）から、決定木のモデルを持ってくる', since: 'python-15r-fit' },
       { code: 'from sklearn.tree import DecisionTreeClassifier\nX = [[10], [16], [18], [30], [40]]\ny = [1, 1, 0, 1, 0]\nmodel = DecisionTreeClassifier(max_depth=1)\nmodel.fit(X, y)\nprint(model.predict([[12], [40]]))', result: '[1 0]', note: 'fit で X（1人が1行の2次元）とラベル y から学習し、predict で新しい人のラベルを予測する', since: 'python-15r-fit' },
-      { code: 'from sklearn.tree import DecisionTreeClassifier\nX = [[10], [16], [18], [30], [40]]\ny = [1, 1, 0, 1, 0]\nmodel = DecisionTreeClassifier(max_depth=1)\nmodel.fit(X, y)\nprint(model.score(X, y))', result: '0.8', note: '分類のモデルでは正解率。(model.predict(X) == y).mean() と同じ（回帰のモデルでは別の物差しを返す）', since: 'python-15r-fit' },
+      { code: 'from sklearn.tree import DecisionTreeClassifier\nX = [[10], [16], [18], [30], [40]]\ny = [1, 1, 0, 1, 0]\nmodel = DecisionTreeClassifier(max_depth=1)\nmodel.fit(X, y)\nprint(model.score(X, y))', result: '0.8', note: '分類のモデルでは正解率。(model.predict(X) == y).mean() と同じ（回帰のモデルでは別の評価指標を返す）', since: 'python-15r-fit' },
       { code: 'from sklearn.tree import DecisionTreeClassifier\nX = [[10], [16], [18], [30], [40]]\ny = [1, 1, 0, 1, 0]\nmodel = DecisionTreeClassifier(max_depth=1)\nmodel.fit(X, y)\nprint(model.predict_proba([[12], [40]]))', result: '[[0.         1.        ]\n [0.66666667 0.33333333]]', note: '人ごとに、ラベルが 0 の確率と 1 の確率を出す（各行の合計が1）', since: 'python-15r-fit' },
       { code: 'from sklearn.tree import DecisionTreeClassifier, export_text\nX = [[10], [16], [18], [30], [40]]\ny = [1, 1, 0, 1, 0]\nmodel = DecisionTreeClassifier(max_depth=1)\nmodel.fit(X, y)\nprint(export_text(model, feature_names=["age"]))', result: '|--- age <= 17.00\n|   |--- class: 1\n|--- age >  17.00\n|   |--- class: 0', note: '決定木が選んだしきい値を、文字で見る（ここでは age が 17 以下かどうか）', since: 'python-15r-fit' },
       { code: 'from sklearn.ensemble import RandomForestClassifier\nX = [[10], [16], [18], [30], [40]]\ny = [1, 1, 0, 1, 0]\nmodel = RandomForestClassifier(n_estimators=100, random_state=0)\nmodel.fit(X, y)\nprint(model.predict([[12], [40]]))', result: '[1 0]', note: '決定木を100本作って多数決する。fit と predict の使い方は決定木と同じ', since: 'python-15r-fit' },
@@ -1081,9 +1112,9 @@ export const SYNTAX_CATEGORIES: SyntaxCategory[] = [
       { code: 'from sklearn.model_selection import train_test_split\nX = df[["Pclass", "Fare"]]\ny = df["Survived"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=0)\nprint(len(X_train), len(X_test))', result: '712 179', note: 'X と y を、訓練データとテストデータに分ける。返す4つの順は X_train・X_test・y_train・y_test', since: 'python-15r-split' },
       { code: 'from sklearn.metrics import accuracy_score\nprint(accuracy_score([1, 0, 1, 1], [1, 0, 0, 1]))', result: '0.75', note: '正解率。第1引数がラベル、第2引数が予測', since: 'python-15r-split' },
       { code: 'from sklearn.tree import DecisionTreeClassifier\nfrom sklearn.model_selection import cross_val_score\nX = df[["Pclass", "Fare"]]\ny = df["Survived"]\nmodel = DecisionTreeClassifier(max_depth=3, random_state=0)\nprint(cross_val_score(model, X, y, cv=5))', result: '[0.64804469 0.67977528 0.71348315 0.73595506 0.70224719]', note: '訓練データとテストデータの分け方を変えて、5回測る。5つの正解率が出る', since: 'python-15r-split' },
-      { code: 'from sklearn.metrics import mean_squared_error\nprint(mean_squared_error([3, 5, 2], [2, 5, 4]))', result: '1.6666666666666667', note: '誤差の2乗の平均（第12章2節の損失）。数を当てるときの物差し。第1引数が実際の値、第2引数が予測', since: 'python-15r-split' },
+      { code: 'from sklearn.metrics import mean_squared_error\nprint(mean_squared_error([3, 5, 2], [2, 5, 4]))', result: '1.6666666666666667', note: '誤差の2乗の平均（第12章2節の損失）。数を予測するときの評価指標（損失としても使う）。第1引数が実際の値、第2引数が予測', since: 'python-15r-split' },
       { code: 'from sklearn.metrics import mean_absolute_error\nprint(mean_absolute_error([3, 5, 2], [2, 5, 4]))', result: '1.0', note: '誤差の大きさ（プラスかマイナスかは無視した値）の平均', since: 'python-15r-split' },
-      { code: 'from sklearn.metrics import roc_auc_score\nprint(roc_auc_score([0, 0, 1, 1], [0.1, 0.4, 0.35, 0.8]))', result: '0.75', note: '確率で順位を付けて測る物差し。第2引数は確率で、model.predict_proba(X)[:, 1] のように、ラベルが 1 になる確率の列だけを渡す。1 が満点で、0.5 は当てずっぽう', since: 'python-15r-split' },
+      { code: 'from sklearn.metrics import roc_auc_score\nprint(roc_auc_score([0, 0, 1, 1], [0.1, 0.4, 0.35, 0.8]))', result: '0.75', note: '確率で順位を付けて測る評価指標。第2引数は確率で、model.predict_proba(X)[:, 1] のように、ラベルが 1 になる確率の列だけを渡す。1 が満点で、0.5 は当てずっぽう', since: 'python-15r-split' },
       { code: 'from sklearn.tree import DecisionTreeClassifier\nX = df[["Pclass", "Fare"]]\ny = df["Survived"]\nmodel = DecisionTreeClassifier(max_depth=3, random_state=0)\nmodel.fit(X, y)\nprint(model.get_depth())', result: '3', note: '深さの上限を3にする。random_state を決めると、毎回同じ木になる。get_depth() は、できた木の深さ', since: 'python-15r-depth' },
       { code: 'from sklearn.tree import DecisionTreeClassifier\nX = df[["Pclass", "Fare"]]\ny = df["Survived"]\nmodel = DecisionTreeClassifier(max_depth=None, random_state=0)\nmodel.fit(X, y)\nprint(model.get_depth())', result: '20', note: '制限なし（None は第5章2節）。できた木は、深さ20まで伸びた', since: 'python-15r-depth' },
     ],

@@ -230,7 +230,7 @@ export default function RuleBoardBox({ id }: { id: string }) {
     const text = descRef.current.replace(/\s+/g, ' ').trim();
     if (text === '' || Array.from(text).length > DESCRIPTION_MAX) {
       setProblem(null);
-      setMsg(`規則の説明を1〜${DESCRIPTION_MAX}字で書いてください（例: 女性か12歳未満）。`);
+      setMsg(`ルールの説明を1〜${DESCRIPTION_MAX}字で書いてください（例: 女性か12歳未満）。`);
       return;
     }
     setBusy(true);
@@ -254,7 +254,7 @@ export default function RuleBoardBox({ id }: { id: string }) {
       } else if (err.kind === 'timeout') {
         setMsg(TIMEOUT_MESSAGE);
       } else {
-        setMsg('規則を動かせませんでした。');
+        setMsg('ルールを動かせませんでした。');
       }
       return;
     }
@@ -288,7 +288,7 @@ export default function RuleBoardBox({ id }: { id: string }) {
       setMsg(typeof data.error === 'string' ? data.error : '送れませんでした。');
       return;
     }
-    setMsg(pending === 'reset' ? '出した規則を消しました。' : '');
+    setMsg(pending === 'reset' ? '出したルールを消しました。' : '');
     setPending(null);
     await refreshRef.current(true);
   }
@@ -304,25 +304,25 @@ export default function RuleBoardBox({ id }: { id: string }) {
   else if (table) count = `${rows.length}人が出しました。テストデータの正解率を公開しました（▼ は訓練データより 0.1 以上低いもの）。`;
 
   return (
-    <section className="kit-rules" data-revealed={revealed ? '1' : '0'} aria-label="規則の正解率ランキング">
+    <section className="kit-rules" data-revealed={revealed ? '1' : '0'} aria-label="ルールの正解率ランキング">
       <div className="kit-rules__box">
-        <p className="kit-rules__q">規則の正解率ランキング</p>
+        <p className="kit-rules__q">ルールの正解率ランキング</p>
         <p className="kit-rules__note">
           1人ぶんの予測 <code>pred</code> を決める if文を書き、説明を付けて「出す」を押します。使える記録は{' '}
           <code>sex[i]</code>（"female" か "male"）・<code>pclass[i]</code>（等級 1〜3）・<code>age[i]</code>（年齢）です。
         </p>
         <p className="kit-rules__note">
-          規則は、上の20人（訓練データ）と、答えを伏せた別の20人（テストデータ）の両方に当てます。順位は訓練データの正解率で決まります。
+          ルールは、上の20人（訓練データ）と、答えを伏せた別の20人（テストデータ）の両方に当てます。順位は訓練データの正解率で決まります。
         </p>
         {/* 運営として見ている間は規則を書く欄を出さず、その場所に理由を1行（20-platform.md 第26章。サーバも断る） */}
-        {staff ? null : <CodeEditor value={code} onChange={changeCode} label="規則" resetSignal={resetSignal} />}
+        {staff ? null : <CodeEditor value={code} onChange={changeCode} label="ルール" resetSignal={resetSignal} />}
         <form className="kit-rules__in" onSubmit={send} noValidate>
           {staff ? (
-            <span className="kit-rules__note">運営として見ている間は規則を出せません（学習者に戻ると出せます）。</span>
+            <span className="kit-rules__note">運営として見ている間はルールを出せません（学習者に戻ると出せます）。</span>
           ) : (
             <span className="kit-rules__entry">
               <label className="kit-rules__label">
-                規則の説明
+                ルールの説明
                 <input
                   className="kit-rules__desc"
                   type="text"
@@ -350,7 +350,7 @@ export default function RuleBoardBox({ id }: { id: string }) {
           ) : null}
           {staff && pending === null ? (
             <button className="kit-btn kit-rules__staff" type="button" onClick={() => setPending('reset')}>
-              出した規則を消す（運営）
+              出したルールを消す（運営）
             </button>
           ) : null}
         </form>
@@ -358,14 +358,14 @@ export default function RuleBoardBox({ id }: { id: string }) {
           <div className="kit-rules__confirm">
             <p>
               {pending === 'reset'
-                ? '全員の出した規則を消します。元に戻せません。'
+                ? '全員の出したルールを消します。元に戻せません。'
                 : pending
-                  ? '全員のテストデータの正解率を見せます。このあとは規則を出せなくなります。'
-                  : 'テストデータの正解率を隠して、規則を受け付ける状態に戻します。出した規則は消えません。'}
+                  ? '全員のテストデータの正解率を見せます。このあとはルールを出せなくなります。'
+                  : 'テストデータの正解率を隠して、ルールを受け付ける状態に戻します。出したルールは消えません。'}
             </p>
             <div className="kit-rules__bar">
               <button className="kit-btn kit-rules__staff" type="button" onClick={confirmReveal} disabled={busy}>
-                {pending === 'reset' ? '出した規則を消す' : pending ? '公開する' : 'やり直す'}
+                {pending === 'reset' ? '出したルールを消す' : pending ? '公開する' : 'やり直す'}
               </button>
               <button className="kit-btn kit-btn--quiet" type="button" onClick={() => setPending(null)}>
                 やめる
@@ -397,7 +397,7 @@ export default function RuleBoardBox({ id }: { id: string }) {
               <tr>
                 <th>順位</th>
                 <th>名前</th>
-                <th>規則</th>
+                <th>ルール</th>
                 <th className="kit-rules__num">
                   訓練<wbr />データ
                 </th>

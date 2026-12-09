@@ -50,11 +50,11 @@ if ones >= zeros:
 else:
     baseline = zeros / len(y_test)
 
-hit = np.sum((pred_test == 1) & (y_test == 1))
-miss = np.sum((pred_test == 0) & (y_test == 1))
-false_alarm = np.sum((pred_test == 1) & (y_test == 0))
-correct_reject = np.sum((pred_test == 0) & (y_test == 0))
+tp = np.sum((pred_test == 1) & (y_test == 1))
+fn = np.sum((pred_test == 0) & (y_test == 1))
+fp = np.sum((pred_test == 1) & (y_test == 0))
+tn = np.sum((pred_test == 0) & (y_test == 0))
 
 print(round(accuracy, 2))
 print(round(baseline, 2))
-print(hit, miss, false_alarm, correct_reject)
+print(tp, fn, fp, tn)
