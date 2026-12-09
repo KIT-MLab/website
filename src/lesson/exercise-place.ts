@@ -19,6 +19,9 @@ export const STAGE: Record<string, string> = {
   build: '演習問題',
   type: '練習問題',
   choose: '確認問題',
+  /* 数の枠・式の組み立て（20-platform.md 第27章）。打つ練習と同じく「練習問題」。札は増やさない */
+  fill: '練習問題',
+  formula: '練習問題',
 };
 
 type GenLesson = { title?: string; exerciseIds?: string[]; exercises?: Record<string, { kind?: string }> };

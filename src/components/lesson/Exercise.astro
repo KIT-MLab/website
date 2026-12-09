@@ -18,6 +18,7 @@ import { STAGE } from '../../lesson/exercise-place';
 /* 番号（第23.1節）と出力例（第23.2節）は、build:tests が作った判定データから引く。
    手で書かない。番号は exerciseIds の並び（ページの中の表示の順）で決まる */
 import generated from '../../generated/lesson-data.json';
+import { fillAllNumeric, fillSlotWidth } from '../../lesson/exercise-forms.mjs';
 
 type Test =
   | { kind: 'stdout'; stdin?: string }
@@ -62,9 +63,26 @@ interface Props {
    */
   level?: number;
   name?: string;
+  /**
+   * 数の枠（kind="fill"。20-platform.md 第27.1節）。template は numpy の print と同じ並びの文字で、□ が枠。
+   * answers は枠ごとの正解（数か文字）、tol は小数の許し。判定データは scripts/build-tests.mjs が作る。
+   * ここでは枠の幅と、数だけを受けるかを決めるのに answers を使う
+   */
+  template?: string;
+  answers?: (number | string)[];
+  tol?: number;
+  /**
+   * 式の組み立て（kind="formula"。第27.2節）。tokens は並べるボタン。
+   * answer（正解の式）と vars（名前ごとの乱数の作り方）は build-tests が読む。ここでは受け取るだけ
+   */
+  tokens?: string[];
+  answer?: string;
+  vars?: Record<string, unknown>;
 }
 
-const { id, kind, starter, stdin, tests, syntax, nudge, level, name } = Astro.props;
+const { id, kind, starter, stdin, tests, syntax, nudge, level, name, template, answers, tokens } = Astro.props;
+const fillWidth = kind === 'fill' ? fillSlotWidth(answers ?? []) : undefined;
+const fillNumeric = kind === 'fill' ? fillAllNumeric(answers ?? []) : undefined;
 
 
 /* 値を Python の見た目で出す。src/lesson/grade.ts の showValue と同じ規則。
@@ -228,6 +246,10 @@ if (kind === 'choose') {
       syntax={syntax}
       nudge={nudge}
       cases={cases}
+      template={template}
+      fillWidth={fillWidth}
+      fillNumeric={fillNumeric}
+      tokens={tokens}
     />
   </div>
 </section>

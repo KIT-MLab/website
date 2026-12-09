@@ -23,6 +23,7 @@ import { buildSectionRefs, sectionHref, sectionLabel } from './section-refs.mjs'
 import { loadGlossary } from './glossary.mjs';
 import { MEMBERS_ONLY_CHAPTERS } from './parts.mjs';
 import { PYTHON_TOOLS } from './python-tools.mjs';
+import { formRuleProblems, formTest, formulaProgram, formulaVerdict, isFormKind } from '../src/lesson/exercise-forms.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const LESSONS_DIR = join(ROOT, 'src', 'content', 'lessons');
@@ -59,7 +60,7 @@ function fail(where, message) {
 }
 
 /** 画面に出す名前。落ちたときのメッセージを読む人向け（10-lesson-and-writing.md 第3章） */
-const STAGE = { trace: '例題', modify: '練習問題', build: '演習問題', type: '練習問題', choose: '確認問題' };
+const STAGE = { trace: '例題', modify: '練習問題', build: '演習問題', type: '練習問題', choose: '確認問題', fill: '練習問題', formula: '練習問題' };
 
 /**
  * 模範解答の .py が要る型。
@@ -189,6 +190,29 @@ async function buildVary(rel, e, solution, tests, exec) {
     varyExpects.push(expect);
   }
   return { vary, varyExpects };
+}
+
+/**
+ * 数の枠（kind="fill"）と式の組み立て（kind="formula"）の判定データ（20-platform.md 第27章）。模範解答の .py は無い。
+ * 書き手が間違えないための検査をして、書き手の属性から tests を1件作る。
+ *   - fill: □ の数と answers の数が同じ。正解で埋めると括弧の対応が取れている
+ *   - formula: answer が tokens だけで書ける。vars の値で answer が計算できる（Pyodide で、正解の式どうしを比べて same になる）
+ * 問題があれば fail して空を返す。
+ */
+async function buildFormTests(rel, e) {
+  const where = `${rel}:${e.line}`;
+  const problems = formRuleProblems(e);
+  for (const p of problems) fail(where, `${e.id}: ${p}`);
+  if (problems.length > 0) return [];
+  if (e.kind === 'formula') {
+    const result = await execPython({ code: formulaProgram(e.answer, e.answer, e.vars) });
+    const err = describeError(result);
+    if (err || formulaVerdict(result.stdout) !== 'same') {
+      fail(where, `${e.id}: answer「${e.answer}」が vars の値で計算できません: ${err ?? (String(result.stdout).trim() || '結果が読めません')}（負の数の log や 0 で割るなら、vars の kind を prob や positive にします）`);
+      return [];
+    }
+  }
+  return [formTest(e.kind, e)];
 }
 
 const files = listMdx(LESSONS_DIR).sort();
@@ -326,8 +350,9 @@ for (const file of files) {
       }
     }
 
-    const tests = [];
-    for (let i = 0; i < e.tests.length; i++) {
+    // 数の枠・式の組み立て（第27章）は tests を書かない。書き手の属性から作る
+    const tests = isFormKind(e.kind) ? await buildFormTests(rel, e) : [];
+    for (let i = 0; !isFormKind(e.kind) && i < e.tests.length; i++) {
       const test = e.tests[i];
 
       // 第0章の判定（第11.4節）。模範解答を走らせず、書き手の書いた値をそのまま載せる
@@ -501,6 +526,7 @@ function normalize(text) {
  * 節（lessons）の同じ処理は上にそのまま残してある（<Run> や starter の照合が絡むため）。
  */
 async function buildSetTests(rel, e, solution) {
+  if (isFormKind(e.kind)) return buildFormTests(rel, e);
   const tests = [];
   for (let i = 0; i < e.tests.length; i++) {
     const test = e.tests[i];

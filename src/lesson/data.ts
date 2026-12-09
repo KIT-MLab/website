@@ -14,17 +14,29 @@ export type Test =
   /** 打った文字列そのものを見る（第0章だけ。第11.4節） */
   | { kind: 'text'; expect: string }
   /** 選んだ番号を見る。1から数える（第0章だけ。第11.4節） */
-  | { kind: 'choice'; correct: number };
+  | { kind: 'choice'; correct: number }
+  /** 数の枠（kind="fill"）。枠ごとの正解（数か文字）と、小数の許し（第27.1節） */
+  | { kind: 'fill'; answers: (number | string)[]; tol: number }
+  /** 式の組み立て（kind="formula"）。正解の式と、式の中の名前ごとの乱数の作り方（第27.2節） */
+  | { kind: 'formula'; answer: string; vars: Record<string, unknown> };
 
 /**
  * 課題の型（20-platform.md 第4.1節、第11.4節）。
  * type と choose は第0章だけで使う。Python を動かさない。
  */
-export type ExerciseKind = 'trace' | 'modify' | 'build' | 'type' | 'choose';
+export type ExerciseKind = 'trace' | 'modify' | 'build' | 'type' | 'choose' | 'fill' | 'formula';
 
 /** Python を動かさない型か。true なら Pyodide も CodeMirror も使わない */
 export function isDirectKind(kind: ExerciseKind): boolean {
   return kind === 'type' || kind === 'choose';
+}
+
+/**
+ * 数の枠と式の組み立て（20-platform.md 第27章）。コード欄を出さない。
+ * fill は Python を動かさない。formula は採点のときだけ内部で Pyodide の numpy を使う（学習者には見せない）
+ */
+export function isFormKind(kind: ExerciseKind): boolean {
+  return kind === 'fill' || kind === 'formula';
 }
 
 export type ExerciseData = {

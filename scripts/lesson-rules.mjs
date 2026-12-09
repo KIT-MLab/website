@@ -65,8 +65,9 @@ export const LESSON_LINK_PATH = /^\d\d[a-z0-9-]*\/\d\d-[a-z0-9-]+$/;
    すぐ上の <Run> と同じコードを書き写させる課題になっていた（第3章）。例は <Run> である。
    type と choose はもと第0章だけだった。2026-09-24 に第1章以降でも使えるようにした。
    理解を確かめる問い（確認問題）と、手で計算した数を打たせる問い（第9.4節の行列の積の1マス）のため。
-   「組む」が節ごとに1問以上という決まり（検査15）は変えない */
-export const EXERCISE_KINDS = ['modify', 'build', 'type', 'choose'];
+   「組む」が節ごとに1問以上という決まり（検査15）は変えない。
+   fill（数の枠）と formula（式の組み立て）は 2026-12-09 に足した（20-platform.md 第27章。予習の、コードを使わない演習） */
+export const EXERCISE_KINDS = ['modify', 'build', 'type', 'choose', 'fill', 'formula'];
 export const START_EXERCISE_KINDS = EXERCISE_KINDS;
 
 /**

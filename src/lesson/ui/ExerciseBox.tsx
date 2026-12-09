@@ -7,8 +7,9 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import CodeEditor from './CodeEditor';
 import { Inline, LoadBar, OutputText, StdinBox } from './shared';
-import { getExerciseData, getLessonData, isDirectKind, type ExerciseData, type ExerciseKind, type LessonData } from '../data';
-import { gradeDirect, gradeExercise, showInput, type GradeResult } from '../grade';
+import { getExerciseData, getLessonData, isDirectKind, isFormKind, type ExerciseData, type ExerciseKind, type LessonData } from '../data';
+import { fillMarks, gradeDirect, gradeExercise, gradeFill, gradeFormula, showInput, type GradeResult } from '../grade';
+import { fillJoin, fillSegments, joinTokens, keepNumberChars } from '../exercise-forms.mjs';
 import { execPython } from '../runtime/runner';
 import type { ExecResult } from '../runtime/types';
 import { getProgressStore } from '../store/progress';
@@ -34,6 +35,14 @@ type Props = {
    * 問題文を見ながら書けるように、コード欄の下に出す（20-platform.md 第23.2節）。
    */
   cases?: string[][];
+  /** kind="fill" の枠の形（20-platform.md 第27.1節）。□ が枠 */
+  template?: string;
+  /** kind="fill" の枠の幅（ch）。どの枠も同じ幅。Exercise.astro が answers から決める */
+  fillWidth?: number;
+  /** kind="fill" の答えがすべて数か。そうなら枠は数だけを受ける */
+  fillNumeric?: boolean;
+  /** kind="formula" の並べるボタン（第27.2節） */
+  tokens?: string[];
 };
 
 /**
@@ -144,11 +153,14 @@ function saveDraft(id: string, code: string | null): void {
   }
 }
 
-export default function ExerciseBox({ id, kind, starter, stdin, choices, syntax, nudge, cases }: Props) {
+export default function ExerciseBox({ id, kind, starter, stdin, choices, syntax, nudge, cases, template, fillWidth, fillNumeric, tokens }: Props) {
   const initial = starter ?? '';
   // 第0章の型（打つ練習・選ぶ練習）は Python を動かさない。
   // CodeMirror も Pyodide も通らない道にする（20-platform.md 第11.4節）
   const direct = isDirectKind(kind);
+  // 数の枠と式の組み立て（第27章）もコード欄を出さない。式の組み立ての採点だけは内部で Pyodide を使う
+  const form = isFormKind(kind);
+  const noEditor = direct || form;
   // 判定データは <script type="application/json"> から読む。サーバ側では読めないので、
   // 最初の描画はサーバと同じ形にしておき、載ってから差し替える。
   const [lesson, setLesson] = useState<LessonData | null>(null);
@@ -195,6 +207,13 @@ export default function ExerciseBox({ id, kind, starter, stdin, choices, syntax,
   const [picked, setPicked] = useState<number | null>(null);
   /* 入力欄で貼り付けが起きたか（第11.7節）。中身は見ない。起きたかどうかだけ */
   const [pasted, setPasted] = useState(false);
+  /* 数の枠（第27.1節）: 枠ごとに打った文字と、採点したときの枠ごとの合否（打ち直した枠は null に戻す） */
+  const segments = kind === 'fill' ? fillSegments(template ?? '') : [];
+  const [fillValues, setFillValues] = useState<string[]>(() => segments.slice(1).map(() => ''));
+  const [marks, setMarks] = useState<(boolean | null)[] | null>(null);
+  /* 式の組み立て（第27.2節）: 押したボタンの並び */
+  const [built, setBuilt] = useState<string[]>([]);
+  const expression = joinTokens(built);
 
   useEffect(() => {
     let alive = true;
@@ -254,7 +273,7 @@ export default function ExerciseBox({ id, kind, starter, stdin, choices, syntax,
   /* 書きかけのコードを、この端末に課題ごとに残す（2026-09-24）。ページを移って戻ると
      最初の形に戻っていた。開き直したら、残してあるものを欄に戻す */
   useEffect(() => {
-    if (direct) return;
+    if (noEditor) return;
     const draft = loadDraft(id);
     if (draft === null || draft === initial) return;
     codeRef.current = draft;
@@ -312,11 +331,28 @@ export default function ExerciseBox({ id, kind, starter, stdin, choices, syntax,
     startNudgeClock();
     setBusy('grade');
     setRunOutput(null);
-    // 提出したものをそのまま記録する。選ぶ練習は選んだ番号（第4.5節）
-    const submitted = direct ? (kind === 'choose' ? String(picked ?? '') : typed) : codeRef.current;
-    const graded = direct
-      ? gradeDirect(kind === 'choose' ? picked : typed, exercise, pasted)
-      : await gradeExercise(codeRef.current, exercise);
+    // 提出したものをそのまま記録する。選ぶ練習は選んだ番号（第4.5節）。
+    // 数の枠は枠を埋めた形、式の組み立ては組み立てた式（第27章）
+    const submitted =
+      kind === 'fill'
+        ? fillJoin(template ?? '', fillValues)
+        : kind === 'formula'
+          ? expression
+          : direct
+            ? kind === 'choose'
+              ? String(picked ?? '')
+              : typed
+            : codeRef.current;
+    const graded =
+      kind === 'fill'
+        ? gradeFill(fillValues, exercise)
+        : kind === 'formula'
+          ? await gradeFormula(expression, exercise)
+          : direct
+            ? gradeDirect(kind === 'choose' ? picked : typed, exercise, pasted)
+            : await gradeExercise(codeRef.current, exercise);
+    // 合っている枠は緑、違う枠は赤（第27.1節）。全部空のときは塗らない
+    if (kind === 'fill') setMarks(graded.feedback.kind === 'no-answer' ? null : fillMarks(fillValues, exercise));
     /* 節に添えたファイルを取れなかった（design/spec/57-lesson-files.md 第3.1節）。動かしていないので
        提出に数えず、「試す」と同じ結果の欄に知らせだけを出す */
     if (graded.feedback.kind === 'files') {
@@ -394,6 +430,28 @@ export default function ExerciseBox({ id, kind, starter, stdin, choices, syntax,
     const timer = window.setTimeout(() => gradeRef.current(), AUTO_GRADE_MS);
     return () => window.clearTimeout(timer);
   }, [direct, exercise, passed, busy, kind, picked, typed, pasted]);
+
+  /* 数の枠も、打つ課題と同じく全部の枠が合ってから 0.5秒待って採点する（第27.1節）。
+     合っていないうちはボタンが受け持つ。式の組み立ては Python を動かすので、ボタンだけ */
+  useEffect(() => {
+    if (kind !== 'fill' || !exercise || passed || busy !== 'none') return;
+    if (!gradeFill(fillValues, exercise).passed) return;
+    const timer = window.setTimeout(() => gradeRef.current(), AUTO_GRADE_MS);
+    return () => window.clearTimeout(timer);
+  }, [kind, exercise, passed, busy, fillValues]);
+
+  function updateSlot(i: number, raw: string, composing: boolean) {
+    // 数だけの枠は、日本語入力で打っている途中は触らず、確定してから半角の数だけを残す
+    const value = fillNumeric && !composing ? keepNumberChars(raw) : raw;
+    setFillValues((prev) => prev.map((v, j) => (j === i ? value : v)));
+    setMarks((prev) => (prev ? prev.map((m, j) => (j === i ? null : m)) : prev));
+    startNudgeClock();
+  }
+
+  function pushToken(token: string) {
+    setBuilt((prev) => [...prev, token]);
+    startNudgeClock();
+  }
 
   async function showSolution() {
     setSolutionNote(null);
@@ -473,6 +531,70 @@ export default function ExerciseBox({ id, kind, starter, stdin, choices, syntax,
         </ol>
       ) : null}
 
+      {/* 数の枠（第27.1節）。numpy の print と同じ並びの文字の中に、□ の位置で入力欄を置く。
+          枠はどれも同じ幅（枠ごとに変えると答えの長さが見える） */}
+      {kind === 'fill' ? (
+        <div className="kit-fill">
+          <div className="kit-fill__label">答えの枠</div>
+          <div className="kit-fill__grid">
+            {segments.map((text, i) => (
+              <Fragment key={i}>
+                {text}
+                {i < segments.length - 1 ? (
+                  <input
+                    type="text"
+                    className={`kit-fill__slot${marks?.[i] === true ? ' is-right' : marks?.[i] === false ? ' is-wrong' : ''}`}
+                    style={{ width: `${fillWidth ?? 6}ch` }}
+                    aria-label={`枠${i + 1}`}
+                    aria-invalid={marks?.[i] === false ? true : undefined}
+                    value={fillValues[i] ?? ''}
+                    spellCheck={false}
+                    autoComplete="off"
+                    autoCapitalize="off"
+                    onChange={(e) => updateSlot(i, e.target.value, (e.nativeEvent as InputEvent).isComposing === true)}
+                    onCompositionEnd={(e) => updateSlot(i, e.currentTarget.value, false)}
+                  />
+                ) : null}
+              </Fragment>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {/* 式の組み立て（第27.2節）。ボタンを押した順に式ができる。キーボードでは打てない */}
+      {kind === 'formula' ? (
+        <div className="kit-formula">
+          <div className="kit-stdin">
+            <div className="kit-stdin__label" id={`${id}-expr`}>
+              組み立てた式
+            </div>
+            <output className="kit-formula__expr" aria-labelledby={`${id}-expr`}>
+              {expression}
+            </output>
+          </div>
+          <div className="kit-formula__keys" role="group" aria-label="式に使うボタン">
+            {(tokens ?? []).map((token, i) => (
+              <button key={i} type="button" className="kit-btn kit-formula__key" onClick={() => pushToken(token)}>
+                {token}
+              </button>
+            ))}
+          </div>
+          <div className="kit-ex__bar">
+            <button
+              type="button"
+              className="kit-btn kit-btn--quiet"
+              onClick={() => setBuilt((prev) => prev.slice(0, -1))}
+              disabled={built.length === 0}
+            >
+              1つ消す
+            </button>
+            <button type="button" className="kit-btn kit-btn--quiet" onClick={() => setBuilt([])} disabled={built.length === 0}>
+              全部消す
+            </button>
+          </div>
+        </div>
+      ) : null}
+
       {/* 選ぶ課題には採点の欄が無い（第12.3節）ので、構文の一覧だけの小さな帯を出す */}
       {kind === 'choose' && syntax && syntax.length > 0 ? (
         <div className="kit-ex__bar">
@@ -482,10 +604,10 @@ export default function ExerciseBox({ id, kind, starter, stdin, choices, syntax,
         </div>
       ) : null}
 
-      {direct ? null : (
+      {noEditor ? null : (
         <CodeEditor value={code} onChange={update} label={editorLabel} resetSignal={resetSignal} />
       )}
-      {!direct && stdin !== undefined ? (
+      {!noEditor && stdin !== undefined ? (
         <StdinBox id={`${id}-stdin`} value={stdinValue} onChange={setStdinValue} />
       ) : null}
 
@@ -509,12 +631,12 @@ export default function ExerciseBox({ id, kind, starter, stdin, choices, syntax,
           >
             {busy === 'grade' ? '採点中' : '採点する'}
           </button>
-          {direct ? null : (
+          {noEditor ? null : (
             <button type="button" className="kit-btn" onClick={tryRun} disabled={busy !== 'none'}>
               {busy === 'run' ? '実行中' : '▶ 試す'}
             </button>
           )}
-          {!direct && starter ? (
+          {!noEditor && starter ? (
             <button
               type="button"
               className="kit-btn kit-btn--quiet"
@@ -534,7 +656,7 @@ export default function ExerciseBox({ id, kind, starter, stdin, choices, syntax,
           ) : null}
           {/* 押せることが画面から分かるように（第12.2節）。素地の小さな文字。札にしない */}
           <span className="kit-ex__keyhint">Ctrl ＋ Enter でも採点できます</span>
-          {!direct && busy !== 'none' ? <LoadBar /> : null}
+          {!direct && kind !== 'fill' && busy !== 'none' ? <LoadBar /> : null}
         </div>
       )}
 
@@ -571,7 +693,7 @@ export default function ExerciseBox({ id, kind, starter, stdin, choices, syntax,
       ) : null}
 
       {/* 模範解答の .py は type / choose には置かない（第11.4節）ので、開く口も出さない */}
-      {(passed || staffView) && !direct ? (
+      {(passed || staffView) && !noEditor ? (
         <div className="kit-solution">
           {solution === null ? (
             <button type="button" className="kit-btn kit-btn--quiet" onClick={showSolution}>
@@ -669,6 +791,14 @@ function Verdict({ result, kind, exercise }: { result: GradeResult; kind: Exerci
         </div>
       );
     }
+    if (kind === 'fill' || kind === 'formula') {
+      return (
+        <div className="kit-verdict kit-verdict--pass">
+          <strong>合格</strong>
+          <p>{kind === 'fill' ? 'すべての枠が合っています。' : '組み立てた式は、求めるものと同じ値になります。'}</p>
+        </div>
+      );
+    }
     return (
       <div className="kit-verdict kit-verdict--pass">
         <strong>合格</strong>
@@ -713,8 +843,23 @@ function Verdict({ result, kind, exercise }: { result: GradeResult; kind: Exerci
       <strong>不合格</strong>
       <CaseNote result={result} kind={kind} exercise={exercise} />
       {f.kind === 'no-answer' ? (
-        <p>{f.mode === 'choose' ? 'まだ選んでいません。選択肢を1つ選んでください。' : '打つ欄が空です。見本のとおりに打ってください。'}</p>
+        <p>
+          {f.mode === 'choose'
+            ? 'まだ選んでいません。選択肢を1つ選んでください。'
+            : f.mode === 'fill'
+              ? '枠がすべて空です。枠に答えを打ってください。'
+              : f.mode === 'formula'
+                ? 'まだ式がありません。ボタンを押して式を組み立ててください。'
+                : '打つ欄が空です。見本のとおりに打ってください。'}
+        </p>
       ) : null}
+      {f.kind === 'fill-miss' ? (
+        <p>
+          {f.total}つのうち{f.wrong}つが違います。赤い枠を見直してください。
+        </p>
+      ) : null}
+      {f.kind === 'formula-error' ? <p>この式は計算できません。括弧の閉じ忘れや、並べる順を見直してください。</p> : null}
+      {f.kind === 'formula-miss' ? <p>この式は計算できますが、求めるものと違う値になります。</p> : null}
       {f.kind === 'zenkaku' ? (
         <>
           <p className="kit-verdict__lead">全角が混ざっています。</p>

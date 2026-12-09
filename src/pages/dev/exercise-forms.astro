@@ -1,0 +1,135 @@
+---
+/**
+ * 新しい問題の形の見本（開発のときだけ。20-platform.md 第27章、design/briefs/exercise-fill-formula.md）。
+ *
+ * `npm run dev` で開いて、/dev/exercise-forms/ を見る。代表が試作を確かめるためのページで、
+ * **本番では 404 を返す**（import.meta.env.DEV は本番のビルドで false に置き換わる）。
+ * どの節にも属さないので、判定データ（kit-lesson-data）はここで組む。組み方は build-tests と同じ
+ * （src/lesson/exercise-forms.mjs の formTest）。
+ */
+export const prerender = false;
+
+if (!import.meta.env.DEV) return new Response(null, { status: 404 });
+
+import Base from '../../layouts/Base.astro';
+import Exercise from '../../components/lesson/Exercise.astro';
+import { formTest } from '../../lesson/exercise-forms.mjs';
+import '../../styles/lesson.css';
+
+type Example = {
+  id: string;
+  kind: 'fill' | 'formula';
+  template?: string;
+  answers?: (number | string)[];
+  tol?: number;
+  tokens?: string[];
+  answer?: string;
+  vars?: Record<string, unknown>;
+  prompt: string;
+};
+
+const examples: Example[] = [
+  {
+    id: 'dev-fill-predict',
+    kind: 'fill',
+    template: '[32. □ □]',
+    answers: [38, 50],
+    prompt:
+      '<p>重み w は [2.0 6.5]、バイアス b は 20 です。3人の入力は [6.0 0.0]、[9.0 0.0]、[2.0 4.0] です。</p>' +
+      '<p>1人目は 2.0 × 6.0 ＋ 6.5 × 0.0 ＋ 20 ＝ 32 です。2人目と3人目の予測を計算して、枠に打ってください。</p>',
+  },
+  {
+    id: 'dev-fill-matmul',
+    kind: 'fill',
+    template: '[[□ □]\n [□ □]]',
+    answers: [2, 1, 4, 3],
+    prompt: '<p>A は [[1 2] [3 4]]、B は [[0 1] [1 0]] です。A @ B を計算して、print と同じ並びで枠に打ってください。</p>',
+  },
+  {
+    id: 'dev-fill-shape',
+    kind: 'fill',
+    template: '(□, □)',
+    answers: [3, 2],
+    prompt: '<p>3人について、2つの入力を1行に並べた表 X があります。X.shape を枠に打ってください。</p>',
+  },
+  {
+    id: 'dev-fill-decimal',
+    kind: 'fill',
+    template: '□',
+    answers: [1 / 3],
+    prompt: '<p>1 ÷ 3 を、小数第2位まで枠に打ってください（小数の答えは小数第2位まで合えば通ります）。</p>',
+  },
+  {
+    id: 'dev-fill-words',
+    kind: 'fill',
+    template: 'print(3 > 2)    → □\nprint("3" + 2)  → □\nprint(np.array([1, 5]) > 2) → [□ □]',
+    answers: ['True', 'エラー', 'False', 'True'],
+    prompt:
+      '<p>それぞれ、表示されるものを枠に打ってください。エラーで止まるときは「エラー」と打ちます。</p>' +
+      '<p>文字の答えの見本です。True / False は 1 / 0 でも通ります。T や F の略は通りません。</p>',
+  },
+  {
+    id: 'dev-fill-trace',
+    kind: 'fill',
+    template: 'i  total\n0  □\n1  □\n2  □\n3  □',
+    answers: [0, 1, 3, '—'],
+    prompt:
+      '<p>total = 0 から始めて、for i in range(3): の中で total = total + i を実行します。</p>' +
+      '<p>各回が終わったときの total を枠に打ってください。i がその値にならない行には「—」（- や ー でもよい）を打ちます。</p>',
+  },
+  {
+    id: 'dev-formula-predict',
+    kind: 'formula',
+    tokens: ['X', 'w', 'b', '@', '+', '*', '(', ')'],
+    answer: 'X @ w + b',
+    vars: { X: [3, 2], w: [2], b: [] },
+    prompt: '<p>入力の表 X、重み w、バイアス b から、全員の予測を出す式を組み立ててください。</p>',
+  },
+  {
+    id: 'dev-formula-logloss',
+    kind: 'formula',
+    tokens: ['-', 'np.mean(', 'np.sum(', 'y', 'p', 'n', 'np.log(', '1', '*', '+', '/', '(', ')'],
+    answer: '-np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))',
+    vars: { p: { shape: [5], kind: 'prob' }, y: { shape: [5], kind: 'label' }, n: { expr: 'len(y)' } },
+    prompt:
+      '<p>正解のラベル y（0 か 1）と、1 である確率の予測 p から、交差エントロピー（平均）を出す式を組み立ててください。</p>' +
+      '<p>vars の種類（prob・label）と、ほかの名前から計算する名前（n は y の個数）の見本です。np.sum( と / n で書いても通ります。</p>',
+  },
+];
+
+const lessonData = {
+  lessonId: 'dev-exercise-forms',
+  title: '新しい問題の形の見本',
+  exerciseIds: examples.map((e) => e.id),
+  exercises: Object.fromEntries(
+    examples.map((e) => [e.id, { id: e.id, kind: e.kind, tests: [formTest(e.kind, e)], hints: [], forbid: [] }]),
+  ),
+};
+const dataJson = JSON.stringify(lessonData).replace(/</g, '\\u003c');
+---
+
+<Base title="新しい問題の形の見本（開発用）">
+  <div class="lesson-page">
+    <article class="lesson-body">
+      <h1>新しい問題の形の見本</h1>
+      <p>開発のときだけ開けるページです（本番では出ません）。数の枠（kind="fill"）と式の組み立て（kind="formula"）の例を並べています。</p>
+      {
+        examples.map((e) => (
+          <Exercise
+            id={e.id}
+            kind={e.kind}
+            template={e.template}
+            answers={e.answers}
+            tol={e.tol}
+            tokens={e.tokens}
+            answer={e.answer}
+            vars={e.vars}
+          >
+            <Fragment set:html={e.prompt} />
+          </Exercise>
+        ))
+      }
+    </article>
+  </div>
+  <script type="application/json" id="kit-lesson-data" set:html={dataJson} is:inline />
+</Base>

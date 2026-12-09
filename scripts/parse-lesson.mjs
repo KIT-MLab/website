@@ -352,6 +352,14 @@ export function parseLesson(source, file) {
         tests: evalAttribute(c.attrs.tests) ?? [],
         hints: evalAttribute(c.attrs.hints) ?? [],
         forbid: evalAttribute(c.attrs.forbid) ?? [],
+        /* 数の枠（kind="fill"）と式の組み立て（kind="formula"）。20-platform.md 第27章。
+           決まりは src/lesson/exercise-forms.mjs */
+        template: evalAttribute(c.attrs.template),
+        answers: evalAttribute(c.attrs.answers),
+        tol: evalAttribute(c.attrs.tol),
+        tokens: evalAttribute(c.attrs.tokens),
+        answer: evalAttribute(c.attrs.answer),
+        vars: evalAttribute(c.attrs.vars),
         prompt: parts.statement,
         form: parts.form,
         input: parts.input,

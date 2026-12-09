@@ -13,6 +13,7 @@ import { isDirectKind } from './data';
 import { execPython } from './runtime/runner';
 import type { ExecResult } from './runtime/types';
 import { INPUT_EMPTY_MESSAGE, TIMEOUT_MESSAGE } from './runtime/types';
+import { fillSlotCorrect, formulaProgram, formulaVerdict } from './exercise-forms.mjs';
 
 /** 採点の応答。画面はこれを見て描く */
 export type Feedback =
@@ -33,8 +34,14 @@ export type Feedback =
   /** エラーは出ないが結果が違う */
   | { kind: 'diff'; input: string; expect: string; actual: string }
   /* --- 第0章だけ（20-platform.md 第11.4節）。Python を動かさない型の応答 --- */
-  /** まだ打っていない・選んでいない */
-  | { kind: 'no-answer'; mode: 'type' | 'choose' }
+  /** まだ打っていない・選んでいない（fill は枠が全部空、formula は式が空） */
+  | { kind: 'no-answer'; mode: 'type' | 'choose' | 'fill' | 'formula' }
+  /** 数の枠で、違う枠がある。違う枠の数だけを言う。正解の値は出さない（第27.1節） */
+  | { kind: 'fill-miss'; wrong: number; total: number }
+  /** 組み立てた式が計算できない（括弧の対応が無い・形が合わない・負の数の log など。第27.2節） */
+  | { kind: 'formula-error' }
+  /** 組み立てた式は計算できるが、正解の式と値が違う */
+  | { kind: 'formula-miss' }
   /** 全角が混ざっている。この章の目的そのものなので専用の応答を持つ（第4.3節の例外） */
   | { kind: 'zenkaku'; hits: ZenkakuHit[] }
   /** 全角ではないが見本と違う。expect は答えそのものなので出さない */
@@ -133,7 +140,7 @@ export function showValue(value: unknown): string {
 
 /** テストの入力を、画面に出す1行にする。 */
 export function showInput(test: Test): string {
-  if (test.kind === 'text' || test.kind === 'choice') return '';
+  if (test.kind === 'text' || test.kind === 'choice' || test.kind === 'fill' || test.kind === 'formula') return '';
   if (test.kind === 'call') return `${test.fn}(${test.args.map(showValue).join(', ')})`;
   const stdin = test.stdin ?? '';
   if (stdin === '') return '（入力なし）';
@@ -249,6 +256,50 @@ export function gradeDirect(
     }
   }
   return { passed: true, feedback: { kind: 'pass' }, failedTest: null, errorType: null };
+}
+
+/* ============================================================
+ * 数の枠と式の組み立て（20-platform.md 第27章）。
+ * 決まりは src/lesson/exercise-forms.mjs に1つだけ置く（build-tests と同じものを使う）。
+ * ============================================================ */
+
+/** 枠ごとに合っているか。判定データが無い・形が違うときは全部 false */
+export function fillMarks(values: string[], exercise: ExerciseData): boolean[] {
+  const test = exercise.tests.find((t) => t.kind === 'fill');
+  if (!test || test.kind !== 'fill') return values.map(() => false);
+  return test.answers.map((answer, i) => fillSlotCorrect(values[i] ?? '', answer, test.tol));
+}
+
+/** 数の枠を枠ごとに比べる（第27.1節）。Pyodide は通らない */
+export function gradeFill(values: string[], exercise: ExerciseData): GradeResult {
+  if (values.every((v) => v.trim() === '')) {
+    return { passed: false, feedback: { kind: 'no-answer', mode: 'fill' }, failedTest: 0, errorType: null };
+  }
+  const marks = fillMarks(values, exercise);
+  const wrong = marks.filter((ok) => !ok).length;
+  if (wrong === 0 && marks.length > 0) return { passed: true, feedback: { kind: 'pass' }, failedTest: null, errorType: null };
+  return { passed: false, feedback: { kind: 'fill-miss', wrong, total: marks.length }, failedTest: 0, errorType: null };
+}
+
+/**
+ * 組み立てた式を、正解の式と同じ意味かで見る（第27.2節）。vars のとおりに乱数の値を3組作り、
+ * Pyodide の numpy で両方を計算して np.allclose で比べる。式そのものの文字は比べない（b + X @ w も通る）
+ */
+export async function gradeFormula(expression: string, exercise: ExerciseData): Promise<GradeResult> {
+  if (expression.trim() === '') {
+    return { passed: false, feedback: { kind: 'no-answer', mode: 'formula' }, failedTest: 0, errorType: null };
+  }
+  const test = exercise.tests.find((t) => t.kind === 'formula');
+  if (!test || test.kind !== 'formula') {
+    return { passed: false, feedback: { kind: 'formula-error' }, failedTest: 0, errorType: null };
+  }
+  const result = await execPython({ code: formulaProgram(test.answer, expression, test.vars) });
+  if (result.error?.kind === 'files') return { passed: false, feedback: { kind: 'files' }, failedTest: null, errorType: null };
+  if (result.error?.kind === 'timeout') return { passed: false, feedback: { kind: 'timeout' }, failedTest: 0, errorType: null };
+  const verdict = result.error ? null : formulaVerdict(result.stdout);
+  if (verdict === 'same') return { passed: true, feedback: { kind: 'pass' }, failedTest: null, errorType: null };
+  if (verdict === 'differ') return { passed: false, feedback: { kind: 'formula-miss' }, failedTest: 0, errorType: null };
+  return { passed: false, feedback: { kind: 'formula-error' }, failedTest: 0, errorType: null };
 }
 
 function fromError(result: ExecResult): Feedback | null {

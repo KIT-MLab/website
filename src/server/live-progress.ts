@@ -27,7 +27,7 @@ export type LivePerson = {
 export type LiveProgress = { columns: string[]; people: LivePerson[]; serverNow: number };
 
 /** 内部の呼び名 → 列の頭の短い札（確認1・練習2・演習3。ページの帯の「確認問題1」などを縮めたもの） */
-const SHORT: Record<string, string> = { choose: '確認', modify: '練習', type: '練習', build: '演習', trace: '例題' };
+const SHORT: Record<string, string> = { choose: '確認', modify: '練習', type: '練習', build: '演習', trace: '例題', fill: '練習', formula: '練習' };
 
 export function columnLabel(kind: string, at: number): string {
   return `${SHORT[kind] ?? '問'}${at}`;

@@ -30,6 +30,7 @@ import { checkProblemForm, loadGeneratedExpect } from './problem-form.mjs';
 import { ABSTRACT, BANNED, BANNED_CHARS, LIMITS, boundaryKinds, countChars, splitSentences } from './lesson-rules.mjs';
 import { PYTHON_TOOLS } from './python-tools.mjs';
 import { LABELED_REF_RE, buildSectionRefs } from './section-refs.mjs';
+import { formRuleProblems, isFormKind } from '../src/lesson/exercise-forms.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const LESSONS_DIR = join(ROOT, 'src', 'content', 'lessons');
@@ -39,7 +40,8 @@ const SOLUTIONS_DIR = join(PRACTICE_DIR, 'solutions');
 const SYNTAX_LIST = join(ROOT, 'src', 'lesson', 'syntax-list.ts');
 const SECTION_REFS = buildSectionRefs(LESSONS_DIR);
 
-const PRACTICE_KINDS = ['build', 'modify'];
+/* 数の枠（fill）と式の組み立て（formula）も置ける（20-platform.md 第27章。2026-12-09）。模範解答の .py は要らない */
+const PRACTICE_KINDS = ['build', 'modify', 'fill', 'formula'];
 const LEVELS = [1, 2, 3];
 /** 札（一覧の問題の札）の名前の長さ。札が折り返さない程度 */
 const NAME_MAX = 14;
@@ -188,7 +190,7 @@ for (const file of files) {
       else seenExerciseIds.set(e.id, rel);
       if (lessonExerciseIds.has(e.id) || weeklyExerciseIds.has(e.id)) add(rel, 4, e.line, `課題の id が教材か今週の演習の課題と重複しています: ${e.id}`);
     }
-    if (!PRACTICE_KINDS.includes(e.kind)) add(rel, 4, e.line, `練習問題集の課題は build / modify のどれかです: ${e.kind}`);
+    if (!PRACTICE_KINDS.includes(e.kind)) add(rel, 4, e.line, `練習問題集の課題は ${PRACTICE_KINDS.join(' / ')} のどれかです: ${e.kind}`);
 
     // ★の段（第25.5節）と札の名前
     const level = Number(evalAttribute(e.rawAttrs.level));
@@ -221,7 +223,8 @@ for (const file of files) {
     if (e.hints.length > 3) add(rel, 4, e.line, 'hints は0〜3個です');
 
     const tests = Array.isArray(e.tests) ? e.tests : [];
-    if (tests.length === 0) add(rel, 4, e.line, '<Exercise> に tests がありません');
+    if (tests.length === 0 && !isFormKind(e.kind)) add(rel, 4, e.line, '<Exercise> に tests がありません');
+    for (const message of formRuleProblems(e)) add(rel, 4, e.line, message);
     if (e.kind === 'build' && tests.length > 0) {
       /* 入力欄を使わない問題（第1章の「値を表示する」など）は、何組書いても同じ判定になる。
          1組でよく、境界も無い */

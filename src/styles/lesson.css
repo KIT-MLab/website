@@ -697,7 +697,9 @@
    札は「練習問題」なので、地色・枠・帯も練習問題と同じものを使う。札は増やさない（第10.6節） */
 .kit-ex--modify,
 .kit-ex--type,
-.kit-ex--choose {
+.kit-ex--choose,
+.kit-ex--fill,
+.kit-ex--formula {
   margin: 2.9em 0;
   background: var(--l-lv2);
   border: 1.5px solid var(--l-strong);
@@ -736,7 +738,9 @@
 .kit-ex--trace .kit-ex__stage::after,
 .kit-ex--modify .kit-ex__stage::after,
 .kit-ex--type .kit-ex__stage::after,
-.kit-ex--choose .kit-ex__stage::after {
+.kit-ex--choose .kit-ex__stage::after,
+.kit-ex--fill .kit-ex__stage::after,
+.kit-ex--formula .kit-ex__stage::after {
   bottom: -1px;
 }
 
@@ -757,7 +761,9 @@
 
 .kit-ex--modify .kit-ex__stage,
 .kit-ex--type .kit-ex__stage,
-.kit-ex--choose .kit-ex__stage {
+.kit-ex--choose .kit-ex__stage,
+.kit-ex--fill .kit-ex__stage,
+.kit-ex--formula .kit-ex__stage {
   background: var(--l-band-modify);
   color: var(--l-bandink-modify);
   border-bottom: 1px solid rgba(43, 38, 30, 0.28);
@@ -779,7 +785,9 @@
 
 .kit-ex--modify .kit-ex__in,
 .kit-ex--type .kit-ex__in,
-.kit-ex--choose .kit-ex__in {
+.kit-ex--choose .kit-ex__in,
+.kit-ex--fill .kit-ex__in,
+.kit-ex--formula .kit-ex__in {
   padding: 18px 22px 20px;
 }
 
@@ -1015,6 +1023,95 @@
 .kit-choices__text p {
   margin: 0;
   text-indent: 0;
+}
+
+/* --- 数の枠（kind="fill"。20-platform.md 第27.1節） --------------
+ * numpy の print と同じ並びの文字を等幅で出し、□ の位置に入力欄を置く。
+ * 改行と空白はそのまま（white-space: pre）。枠はどれも同じ幅なので、行が違っても列がそろう。
+ * 面は紙（--l-card）。合っている枠の緑（--l-midori）と違う枠の朱（--l-shu）が黒い面の上では読みにくいため。
+ * 色は足さない。枠の太さを変えずに色だけ変える（外に1px の影を足す）ので、採点しても字がずれない
+ * ------------------------------------------------------------ */
+.kit-fill {
+  background: var(--l-card);
+  border: 1px solid var(--l-strong);
+}
+
+.kit-fill__label {
+  font-family: "Zen Old Mincho", serif;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  color: var(--l-ink-2);
+  padding: 5px 14px;
+  border-bottom: 1px solid var(--l-rule);
+}
+
+.kit-fill__grid {
+  margin: 0;
+  padding: 10px 16px;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 2.4;
+  color: var(--l-ink);
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.kit-fill__slot {
+  box-sizing: content-box;
+  margin: 0;
+  padding: 1px 4px;
+  font: inherit;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--l-ink);
+  background: var(--l-paper);
+  border: 1.5px solid var(--l-strong);
+  border-radius: 0;
+  vertical-align: baseline;
+}
+
+.kit-fill__slot:focus-visible {
+  outline: 2px solid var(--l-shu);
+  outline-offset: 2px;
+}
+
+.kit-fill__slot.is-right {
+  border-color: var(--l-midori);
+  box-shadow: 0 0 0 1px var(--l-midori);
+}
+
+.kit-fill__slot.is-wrong {
+  border-color: var(--l-shu);
+  box-shadow: 0 0 0 1px var(--l-shu);
+}
+
+/* --- 式の組み立て（kind="formula"。20-platform.md 第27.2節） -------
+ * できた式は入力欄と同じ黒い面に、コードと同じ等幅の字で出す。ボタンは既存の .kit-btn に等幅の字だけ足す
+ * ------------------------------------------------------------ */
+.kit-formula__expr {
+  display: block;
+  min-height: calc(1.85em + 22px);
+  padding: 11px 16px;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--k-fg);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.kit-formula__keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 0;
+}
+
+.kit-btn.kit-formula__key {
+  min-width: 2.8em;
+  padding: 5px 12px;
+  font-family: var(--font-mono);
+  letter-spacing: 0;
 }
 
 /* --- 第0章: 課題を1問ずつ出す（20-platform.md 第11.7節） ----------

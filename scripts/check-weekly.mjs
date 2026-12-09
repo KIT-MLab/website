@@ -29,6 +29,7 @@ import { checkProblemForm, loadGeneratedExpect } from './problem-form.mjs';
 import { ABSTRACT, BANNED, LIMITS, boundaryKinds, countChars, splitSentences } from './lesson-rules.mjs';
 import { PYTHON_TOOLS } from './python-tools.mjs';
 import { buildSectionRefs } from './section-refs.mjs';
+import { formRuleProblems, isFormKind } from '../src/lesson/exercise-forms.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const LESSONS_DIR = join(ROOT, 'src', 'content', 'lessons');
@@ -39,7 +40,8 @@ const SECTION_REFS = buildSectionRefs(LESSONS_DIR);
 const WEEKLY_SECTION_ORDER = ['はじめに', '課題'];
 /* 確認問題（choose）は置かない（第23.1節。利用者「少し簡単すぎる」） */
 /* 第6章（エラーを読む）以降は、エラーになるコードを直す「変える」（modify）を1問置く（第24.3節） */
-const WEEKLY_EXERCISE_KINDS = ['build', 'type', 'modify'];
+/* 数の枠（fill）と式の組み立て（formula）も置ける（20-platform.md 第27章。2026-12-09） */
+const WEEKLY_EXERCISE_KINDS = ['build', 'type', 'modify', 'fill', 'formula'];
 
 function listMdx(dir) {
   if (!existsSync(dir)) return [];
@@ -172,7 +174,7 @@ for (const file of weeklyFiles) {
     if (e.kind === 'choose') {
       add(rel, 4, e.line, '今週の演習に確認問題（kind="choose"）は置きません（第23.1節）');
     } else if (!WEEKLY_EXERCISE_KINDS.includes(e.kind)) {
-      add(rel, 4, e.line, `今週の演習の課題は build / type のどれかです: ${e.kind}（第19.2節・第23.1節）`);
+      add(rel, 4, e.line, `今週の演習の課題は ${WEEKLY_EXERCISE_KINDS.join(' / ')} のどれかです: ${e.kind}（第19.2節・第23.1節）`);
     }
     // 組む問題は問題文・入力・出力に分けて書く（第23.2節）。今週の演習には古い形を残さない
     if (e.kind === 'build' && e.form !== 'new') {
@@ -188,7 +190,8 @@ for (const file of weeklyFiles) {
       add(rel, 4, e.line, 'hints のどれかに、読めばよい節を「第N章M節」で書いてください（第19.1節）');
     }
     const tests = Array.isArray(e.tests) ? e.tests : [];
-    if (tests.length === 0) add(rel, 4, e.line, '<Exercise> に tests がありません');
+    if (tests.length === 0 && !isFormKind(e.kind)) add(rel, 4, e.line, '<Exercise> に tests がありません');
+    for (const message of formRuleProblems(e)) add(rel, 4, e.line, message);
     if (e.kind === 'build') {
       if (tests.length < LIMITS.buildTestsMin) {
         add(rel, 5, e.line, `「組む」の判定は${LIMITS.buildTestsMin}件以上です。いまは${tests.length}件`);

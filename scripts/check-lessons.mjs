@@ -47,6 +47,7 @@ import { PYTHON_TOOLS } from './python-tools.mjs';
 import { LABELED_REF_RE, buildSectionRefs } from './section-refs.mjs';
 import { MEMBERS_ONLY_CHAPTERS, partOfChapter } from './parts.mjs';
 import { deckById, deckProblems } from '../src/lesson/slides/decks.mjs';
+import { formRuleProblems, isFormKind } from '../src/lesson/exercise-forms.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const LESSONS_DIR = join(ROOT, 'src', 'content', 'lessons');
@@ -298,7 +299,9 @@ for (const file of files) {
       add(4, e.line, `kind="${e.kind}" にコードを渡してはいけません（starter を消してください）`);
     }
     const tests = Array.isArray(e.tests) ? e.tests : [];
-    if (tests.length === 0) add(4, e.line, '<Exercise> に tests がありません');
+    // 数の枠・式の組み立て（20-platform.md 第27章）は tests を書かない。判定は template などから作る
+    if (tests.length === 0 && !isFormKind(e.kind)) add(4, e.line, '<Exercise> に tests がありません');
+    for (const message of formRuleProblems(e)) add(4, e.line, message);
     if (e.hints.length > 3) add(4, e.line, 'hints は0〜3個です');
 
     // 貼り付けを使ったかどうかを見るのは「打つ練習」だけ（第11.7節）
