@@ -14,27 +14,28 @@ X = np.array([(hours - h_mean) / h_std, (sleep - s_mean) / s_std]).T
 def sigmoid(z):
     return 1 / (1 + np.exp(-z))
 
+def prob(X, w, b):
+    return sigmoid(X @ w + b)
+
 def loss(w, b):
-    p = sigmoid(X @ w + b)
+    p = prob(X, w, b)
     return np.mean(-(passed * np.log(p) + (1 - passed) * np.log(1 - p)))
 
-def grad_w(w, b):
-    p = sigmoid(X @ w + b)
-    return X.T @ (p - passed) / len(passed)
+def grad_w(X, error):
+    return X.T @ error / len(error)
 
-def grad_b(w, b):
-    p = sigmoid(X @ w + b)
-    return np.mean(p - passed)
+def grad_b(error):
+    return np.mean(error)
 
 w = np.array([0.0, 0.0])
 b = 0.0
 print(round(loss(w, b), 3))
 
 for i in range(300):
-    gw = grad_w(w, b)
-    gb = grad_b(w, b)
-    w = w - 0.5 * gw
-    b = b - 0.5 * gb
+    p = prob(X, w, b)
+    error = p - passed
+    w = w - 0.5 * grad_w(X, error)
+    b = b - 0.5 * grad_b(error)
 
 print(round(loss(w, b), 3))
 print(np.round(w, 2))

@@ -203,7 +203,7 @@ export const PLAN: PlanRow[] = [
   },
   // 2026-12-11 代表「とりあえずはおすすめで良い」（DECISIONS.md「第12〜15章の立て直し・予習と集まりの分け方」）。
   // 予習（before）は考え方の節（コード無し）、集まりはコードの節。教材の節を指すだけで、回のための節は作らない。
-  // 1/12 より先は、第14・15章を同じ形に組み直してから確定する（いまは仮）
+  // 第14章は組み直した（2026-12-11）。2/16 より先は、第15章を同じ形に組み直してから確定する（いまは仮）
   {
     kind: 'meet',
     no: '11',
@@ -234,7 +234,7 @@ export const PLAN: PlanRow[] = [
     date: '2027-01-12',
     title: '標準化 ／ 合否をラベルで表す',
     goal: '',
-    before: { lessons: ['python-13-standardize-idea'] },
+    before: { lessons: ['python-13-standardize-idea', 'python-14-label-idea'] },
     teach: { label: '予習の答え合わせ（5分）と、標準化', lessons: ['python-13-standardize'] },
     together: [{ lesson: 'python-14-label' }],
     after: { lessons: ['python-13-standardize', 'python-14-label'] },
@@ -245,7 +245,8 @@ export const PLAN: PlanRow[] = [
     date: '2027-01-19',
     title: 'シグモイド関数 ／ 交差エントロピー',
     goal: '',
-    teach: { label: 'シグモイド関数', lessons: ['python-14-sigmoid'] },
+    before: { lessons: ['python-14-sigmoid-idea', 'python-14-entropy-idea'] },
+    teach: { label: '予習の答え合わせ（5分）と、シグモイド関数', lessons: ['python-14-sigmoid'] },
     together: [{ lesson: 'python-14-entropy' }],
     after: { lessons: ['python-14-sigmoid', 'python-14-entropy'] },
   },
@@ -256,7 +257,9 @@ export const PLAN: PlanRow[] = [
     title: 'ロジスティック回帰',
     goal: '分類を自分で書ける',
     big: true,
-    together: [{ lesson: 'python-14-logistic' }],
+    before: { lessons: ['python-14-logistic-idea'] },
+    teach: { label: '予習の答え合わせ（5分）と、確率・損失・勾配・1回の更新の部品', lessons: ['python-14-logistic'] },
+    together: [{ lesson: 'python-14-logistic', label: '部品を組み立てて学習する（ループ）' }],
     after: { lessons: ['python-14-logistic'] },
   },
   { kind: 'off', date: '2027-02-02', dateLabel: '2/2・2/9', title: '試験の前の週と試験期間' },
@@ -367,10 +370,10 @@ export const HOMEWORK: HomeworkRow[] = [
   // 2026-12-11: 次の回の予習（考え方の節）も課題に入れる
   { by: '2026-12-15', label: '13.5 直線の a と b の勾配を手で求める（予習）', practice: [], lessons: ['python-13-linear-idea'] },
   { by: '2026-12-22', label: '13.6 直線を学習する の問題・13.7（予習）', practice: [], lessons: ['python-13-linear', 'python-13-multi-idea'] },
-  { by: '2027-01-12', label: '13.8 重回帰 の問題・13.9（予習）', practice: [], lessons: ['python-13-multi', 'python-13-standardize-idea'] },
-  { by: '2027-01-19', label: '13.10 標準化・14.1 ラベル の問題', practice: [], lessons: ['python-13-standardize', 'python-14-label'] },
-  { by: '2027-01-26', label: '14.2 シグモイド関数・14.3 交差エントロピー の問題', practice: [], lessons: ['python-14-sigmoid', 'python-14-entropy'] },
-  { by: '2027-02-16', label: '14.4 ロジスティック回帰 の問題', practice: [], lessons: ['python-14-logistic'] },
+  { by: '2027-01-12', label: '13.8 重回帰 の問題・13.9・14.1（予習）', practice: [], lessons: ['python-13-multi', 'python-13-standardize-idea', 'python-14-label-idea'] },
+  { by: '2027-01-19', label: '13.10 標準化・14.2 ラベル の問題・14.3・14.5（予習）', practice: [], lessons: ['python-13-standardize', 'python-14-label', 'python-14-sigmoid-idea', 'python-14-entropy-idea'] },
+  { by: '2027-01-26', label: '14.4 シグモイド関数・14.6 交差エントロピー の問題・14.7（予習）', practice: [], lessons: ['python-14-sigmoid', 'python-14-entropy', 'python-14-logistic-idea'] },
+  { by: '2027-02-16', label: '14.8 ロジスティック回帰 の問題', practice: [], lessons: ['python-14-logistic'] },
 ];
 
 /** ページ上の1段落の説明（第21.2節）。 */
