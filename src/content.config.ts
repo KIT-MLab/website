@@ -14,6 +14,8 @@ const lessons = defineCollection({
     terms: z.array(z.string()).default([]),
     // 「組む」課題を置かない節は、置かない理由をここに書く（検査15。第3.8節）
     nobuild: z.string().optional(),
+    // 考え方の節（コードを使わず、数の枠・式の組み立てで手計算する節。design/briefs/13-rebuild.md）。検査2（<Run> が無い）だけを緩める
+    idea: z.boolean().optional(),
     // 本文の上の段に出すスライドの名前（src/lesson/slides/decks.mjs。検査25。design/spec/53-ml-intro.md 第10節）。本文の中には <Slides deck="…" /> で置く
     slides: z.string().optional(),
     // その節のコードが読むファイルの名前（src/lesson/files/ の下。検査26。design/spec/57-lesson-files.md）

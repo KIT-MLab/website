@@ -347,9 +347,9 @@ export const HOMEWORK: HomeworkRow[] = [
   // 11/10 から第12〜15章。練習問題集が無いので、その回で扱った節の問題を課題にする（plan の after.lessons と同じ）
   { by: '2026-11-17', label: '12.1 予測を関数にする の問題', practice: [], lessons: ['python-12-model'] },
   { by: '2026-11-24', label: '12.2 損失・12.3 全探索 の問題', practice: [], lessons: ['python-12-loss', 'python-12-search'] },
-  { by: '2026-12-01', label: '13.1 勾配降下法 の問題', practice: [], lessons: ['python-13-descent'] },
-  { by: '2026-12-08', label: '13.2 学習率・13.3 線形回帰 の問題', practice: [], lessons: ['python-13-rate', 'python-13-linear'] },
-  { by: '2026-12-15', label: '13.4 重回帰・13.5 標準化 の問題', practice: [], lessons: ['python-13-multi', 'python-13-standardize'] },
+  { by: '2026-12-01', label: '13.2 勾配降下法 の問題', practice: [], lessons: ['python-13-descent'] },
+  { by: '2026-12-08', label: '13.4 学習率・13.6 線形回帰 の問題', practice: [], lessons: ['python-13-rate', 'python-13-linear'] },
+  { by: '2026-12-15', label: '13.8 重回帰・13.10 標準化 の問題', practice: [], lessons: ['python-13-multi', 'python-13-standardize'] },
   { by: '2026-12-22', label: '14.1 ラベル・14.2 シグモイド関数 の問題', practice: [], lessons: ['python-14-label', 'python-14-sigmoid'] },
   { by: '2027-01-12', label: '14.3 交差エントロピー・14.4 ロジスティック回帰 の問題', practice: [], lessons: ['python-14-entropy', 'python-14-logistic'] },
   { by: '2027-01-19', label: '15.1 訓練データとテストデータ・15.2 過学習 の問題', practice: [], lessons: ['python-15-split', 'python-15-overfit'] },

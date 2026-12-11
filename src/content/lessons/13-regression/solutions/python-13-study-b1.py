@@ -14,24 +14,21 @@ def loss(w, b):
     pred = X @ w + b
     return np.mean((pred - scores) ** 2)
 
-def grad_w(w, b):
-    pred = X @ w + b
-    n = len(scores)
-    return X.T @ (pred - scores) * 2 / n
+def grad_w(X, error):
+    return X.T @ error * 2 / len(error)
 
-def grad_b(w, b):
-    pred = X @ w + b
-    return np.mean(2 * (pred - scores))
+def grad_b(error):
+    return np.mean(2 * error)
 
 w = np.array([0.0, 0.0])
 b = 0.0
 loss_before = loss(w, b)
 
 for i in range(200):
-    gw = grad_w(w, b)
-    gb = grad_b(w, b)
-    w = w - 0.1 * gw
-    b = b - 0.1 * gb
+    pred = X @ w + b
+    error = pred - scores
+    w = w - 0.1 * grad_w(X, error)
+    b = b - 0.1 * grad_b(error)
 
 print(round(loss_before, 2))
 print(round(loss(w, b), 2))

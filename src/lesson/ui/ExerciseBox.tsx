@@ -9,7 +9,7 @@ import CodeEditor from './CodeEditor';
 import { Inline, LoadBar, OutputText, StdinBox } from './shared';
 import { getExerciseData, getLessonData, isDirectKind, isFormKind, type ExerciseData, type ExerciseKind, type LessonData } from '../data';
 import { fillMarks, gradeDirect, gradeExercise, gradeFill, gradeFormula, showInput, type GradeResult } from '../grade';
-import { fillJoin, fillSegments, joinTokens, keepNumberChars } from '../exercise-forms.mjs';
+import { fillJoin, fillLayout, fillSegments, joinTokens, keepNumberChars } from '../exercise-forms.mjs';
 import { execPython } from '../runtime/runner';
 import type { ExecResult } from '../runtime/types';
 import { getProgressStore } from '../store/progress';
@@ -480,6 +480,37 @@ export default function ExerciseBox({ id, kind, starter, stdin, choices, syntax,
 
   const editorLabel = kind === 'build' ? '解答のコード' : 'コード';
 
+  /* 数の枠（第27.1節）の描き方。塊（文字か表）に分け、前から順に □ を i 番目の枠に置き換える */
+  const fillBlocks = kind === 'fill' ? fillLayout(template ?? '') : [];
+  let slotAt = 0;
+  const slotInput = (i: number) => (
+    <input
+      type="text"
+      className={`kit-fill__slot${marks?.[i] === true ? ' is-right' : marks?.[i] === false ? ' is-wrong' : ''}`}
+      style={{ width: `${fillWidth ?? 6}ch` }}
+      aria-label={`枠${i + 1}`}
+      aria-invalid={marks?.[i] === false ? true : undefined}
+      value={fillValues[i] ?? ''}
+      spellCheck={false}
+      autoComplete="off"
+      autoCapitalize="off"
+      onChange={(e) => updateSlot(i, e.target.value, (e.nativeEvent as InputEvent).isComposing === true)}
+      onCompositionEnd={(e) => updateSlot(i, e.currentTarget.value, false)}
+    />
+  );
+  const withSlots = (text: string) => {
+    const parts = fillSegments(text);
+    return parts.map((part, k) => {
+      const slot = k < parts.length - 1 ? slotInput(slotAt++) : null;
+      return (
+        <Fragment key={k}>
+          {part}
+          {slot}
+        </Fragment>
+      );
+    });
+  };
+
   return (
     <div className="kit-ex__work" ref={workRef}>
       {kind === 'type' ? (
@@ -535,28 +566,32 @@ export default function ExerciseBox({ id, kind, starter, stdin, choices, syntax,
           枠はどれも同じ幅（枠ごとに変えると答えの長さが見える） */}
       {kind === 'fill' ? (
         <div className="kit-fill">
+          {passed ? <CheckMark field /> : null}
           <div className="kit-fill__label">答えの枠</div>
           <div className="kit-fill__grid">
-            {segments.map((text, i) => (
-              <Fragment key={i}>
-                {text}
-                {i < segments.length - 1 ? (
-                  <input
-                    type="text"
-                    className={`kit-fill__slot${marks?.[i] === true ? ' is-right' : marks?.[i] === false ? ' is-wrong' : ''}`}
-                    style={{ width: `${fillWidth ?? 6}ch` }}
-                    aria-label={`枠${i + 1}`}
-                    aria-invalid={marks?.[i] === false ? true : undefined}
-                    value={fillValues[i] ?? ''}
-                    spellCheck={false}
-                    autoComplete="off"
-                    autoCapitalize="off"
-                    onChange={(e) => updateSlot(i, e.target.value, (e.nativeEvent as InputEvent).isComposing === true)}
-                    onCompositionEnd={(e) => updateSlot(i, e.currentTarget.value, false)}
-                  />
-                ) : null}
-              </Fragment>
-            ))}
+            {/* 表の形の行（見出し＋同じ列の数の行）は、列をセルでそろえる表にする（fillLayout）。
+                それ以外（numpy の print の形・1行だけ・列の数が合わない行）は、いままでどおり文字の中に枠を置く */}
+            {fillBlocks.length === 1 && fillBlocks[0].type === 'text'
+              ? withSlots(fillBlocks[0].text)
+              : fillBlocks.map((block, b) =>
+                  block.type === 'text' ? (
+                    <div key={b} className="kit-fill__line">
+                      {withSlots(block.text)}
+                    </div>
+                  ) : (
+                    <table key={b} className="kit-fill__table">
+                      <tbody>
+                        {block.rows.map((row, r) => (
+                          <tr key={r}>
+                            {row.map((cell, c) => (
+                              <td key={c}>{withSlots(cell)}</td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  ),
+                )}
           </div>
         </div>
       ) : null}
@@ -565,6 +600,7 @@ export default function ExerciseBox({ id, kind, starter, stdin, choices, syntax,
       {kind === 'formula' ? (
         <div className="kit-formula">
           <div className="kit-stdin">
+            {passed ? <CheckMark field /> : null}
             <div className="kit-stdin__label" id={`${id}-expr`}>
               組み立てた式
             </div>
@@ -725,20 +761,30 @@ export default function ExerciseBox({ id, kind, starter, stdin, choices, syntax,
       */}
       {passed ? (
         <div className={sealFull ? 'kit-ex__seal kit-ex__seal--full' : 'kit-ex__seal'}>
-          <svg
-            className="kit-ex__check"
-            viewBox="0 0 48 48"
-            role="img"
-            aria-label="この課題は通りました"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            {/* 下に紙色を敷く。黒い面（コード欄・打つ欄）の上でも緑が読めるように */}
-            <path className="kit-ex__check-halo" d="M9 25.5 L19.5 36 L39 12.5" />
-            <path className="kit-ex__check-line" d="M9 25.5 L19.5 36 L39 12.5" />
-          </svg>
+          {kind === 'fill' || kind === 'formula' ? null : <CheckMark />}
         </div>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * 通った印のチェックマーク。数の枠・式の組み立ては箱が低く、箱の中央だと下のボタン列に重なるので、
+ * 答えの欄（.kit-fill / .kit-stdin）の右上に置く（field）。覆いは箱いっぱいのまま
+ */
+function CheckMark({ field = false }: { field?: boolean }) {
+  return (
+    <svg
+      className={field ? 'kit-ex__check kit-ex__check--field' : 'kit-ex__check'}
+      viewBox="0 0 48 48"
+      role="img"
+      aria-label="この課題は通りました"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      {/* 下に紙色を敷く。黒い面（コード欄・打つ欄）の上でも緑が読めるように */}
+      <path className="kit-ex__check-halo" d="M9 25.5 L19.5 36 L39 12.5" />
+      <path className="kit-ex__check-line" d="M9 25.5 L19.5 36 L39 12.5" />
+    </svg>
   );
 }
 

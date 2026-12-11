@@ -29,6 +29,86 @@ export function fillSegments(template) {
   return String(template ?? '').split(FILL_SLOT);
 }
 
+/** 表の形の列の区切り: タブか、2つ以上の空白 */
+const COLUMN_SEP = /\s*\t\s*|\s{2,}/;
+
+/**
+ * template を、画面に描く塊に分ける（20-platform.md 第27.1節）。
+ * 2行以上続けて、列（タブか2つ以上の空白で区切ったもの）の数が同じで2列以上の行は、表（type: 'table'）にする。
+ * 表は列ごとにセルでそろえる（全角の字の幅に頼らない）。それ以外の行は、いまの形のまま文字（type: 'text'）で描く。
+ * numpy の print の形（[ か ( で始まるもの）と1行だけのものは、全体を1つの文字の塊のまま返す。
+ * どの塊の中も □ が枠。枠の番号は、塊を前から順に読んだ □ の順（template の □ の順と同じ）。
+ * @param {string} template
+ * @returns {({ type: 'text'; text: string } | { type: 'table'; rows: string[][] })[]}
+ */
+export function fillLayout(template) {
+  const text = String(template ?? '');
+  const lines = text.split('\n');
+  if (lines.length < 2 || /^[[(]/.test(text.trimStart())) return [{ type: 'text', text }];
+
+  /* 行を論理の行にまとめる。2次元の配列の2行目（「X.T  [[□ □]」の次の「      [□ □]]」のように、
+     前の行の最後の列の位置まで字下げした1列だけの行）は、前の行の最後のセルの続きにする */
+  /** @type {{ raw: string; cells: string[]; lastAt: number }[]} */
+  const rows = [];
+  for (const line of lines) {
+    const prev = rows[rows.length - 1];
+    const indent = line.length - line.trimStart().length;
+    const cells = splitColumns(line);
+    if (prev && prev.cells.length >= 2 && indent > 0 && cells.length === 1 && indent >= prev.lastAt) {
+      prev.raw += `\n${line}`;
+      prev.cells[prev.cells.length - 1] += `\n${line.slice(prev.lastAt)}`;
+      continue;
+    }
+    rows.push({ raw: line, cells: cells.map((c) => c.text), lastAt: cells.length > 0 ? cells[cells.length - 1].at : 0 });
+  }
+
+  /** @type {({ type: 'text'; text: string } | { type: 'table'; rows: string[][] })[]} */
+  const blocks = [];
+  /** @type {string[]} */
+  let buf = [];
+  const flush = () => {
+    if (buf.length > 0) blocks.push({ type: 'text', text: buf.join('\n') });
+    buf = [];
+  };
+  let i = 0;
+  while (i < rows.length) {
+    const n = rows[i].cells.length;
+    let j = i;
+    while (j + 1 < rows.length && rows[j + 1].cells.length === n) j++;
+    if (n >= 2 && j > i) {
+      flush();
+      blocks.push({ type: 'table', rows: rows.slice(i, j + 1).map((r) => r.cells) });
+      i = j + 1;
+    } else {
+      buf.push(rows[i].raw);
+      i++;
+    }
+  }
+  flush();
+  return blocks;
+}
+
+/** 1行を列に切る。列の字と、行の中で列が始まる位置。空の行は空の並び */
+function splitColumns(line) {
+  const out = [];
+  const re = new RegExp(COLUMN_SEP.source, 'g');
+  const start = line.length - line.trimStart().length;
+  const body = line.trimEnd();
+  let at = start;
+  let m;
+  re.lastIndex = start;
+  while ((m = re.exec(body)) !== null) {
+    if (m[0] === '') {
+      re.lastIndex++;
+      continue;
+    }
+    out.push({ text: body.slice(at, m.index), at });
+    at = m.index + m[0].length;
+  }
+  if (at < body.length) out.push({ text: body.slice(at), at });
+  return out.filter((c) => c.text !== '');
+}
+
 /**
  * 打った文字をそろえる。全角を半角に（NFKC）、マイナス記号 − を - に、前後の空白を落とす。
  * @param {unknown} raw

@@ -8,14 +8,20 @@ hours_z = (hours - hours.mean()) / hours.std()
 commute_z = (commute - commute.mean()) / commute.std()
 X = np.array([hours_z, commute_z]).T
 
+def grad_w(X, error):
+    return X.T @ error * 2 / len(error)
+
+def grad_b(error):
+    return np.mean(2 * error)
+
 steps = int(input())
 w = np.array([0.0, 0.0])
 b = 0.0
-n = len(scores)
 for i in range(steps):
     pred = X @ w + b
-    w = w - 0.1 * (X.T @ (pred - scores) * 2 / n)
-    b = b - 0.1 * np.mean(2 * (pred - scores))
+    error = pred - scores
+    w = w - 0.1 * grad_w(X, error)
+    b = b - 0.1 * grad_b(error)
 
 print(np.round(w, 2))
 print(round(b, 2))

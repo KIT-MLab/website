@@ -1056,6 +1056,32 @@
   overflow-x: auto;
 }
 
+/* 表の形の template（見出しの行と、同じ列の数の行が続くもの）。列はセルでそろえる。
+   全角の字（見出しの「予測」など）の幅は等幅の字の2つ分ちょうどにならないので、空白の数ではそろわない。
+   罫も地色も付けない（文字の並びに見えるまま）。列の間は2文字分 */
+.kit-fill__table {
+  border-collapse: collapse;
+  margin: 0;
+}
+
+.kit-fill__table td {
+  padding: 0 2ch 0 0;
+  text-align: left;
+  vertical-align: baseline;
+  white-space: pre;
+  border: 0;
+  background: none;
+}
+
+.kit-fill__table td:last-child {
+  padding-right: 0;
+}
+
+/* 表の外の行（列の数が合わない行と空の行）。空の行も1行分の高さを残す */
+.kit-fill__line {
+  min-height: 2.4em;
+}
+
 .kit-fill__slot {
   box-sizing: content-box;
   margin: 0;
@@ -1228,6 +1254,22 @@
   fill: none;
   stroke-linecap: square;
   stroke-linejoin: miter;
+}
+
+/* 数の枠・式の組み立て: 答えの欄の右上に置く。覆い（.kit-ex__seal）は箱いっぱいのまま */
+.kit-fill,
+.kit-formula .kit-stdin {
+  position: relative;
+}
+
+.kit-ex__check--field {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 36px;
+  height: 36px;
+  z-index: 1;
+  pointer-events: none;
 }
 
 .kit-ex__check-halo {

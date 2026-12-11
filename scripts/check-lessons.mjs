@@ -234,7 +234,7 @@ for (const file of files) {
   if (isPractice) {
     for (const run of runTags) add(2, run.line, '練習編に <Run> は置きません（第15.1節）');
   } else if (runTags.length === 0) {
-    if (!isStart && !NO_CODE_CHAPTERS.includes(String(fm.chapter ?? ''))) add(2, 1, '<Run> がありません。実行できるコードと実行結果を「やってみる」に置いてください');
+    if (!isStart && !NO_CODE_CHAPTERS.includes(String(fm.chapter ?? '')) && fm.idea !== true && fm.idea !== 'true') add(2, 1, '<Run> がありません。実行できるコードと実行結果を「やってみる」に置いてください');
   } else if (explain && runTags[0].start > explain.start) {
     add(2, runTags[0].line, '<Run> が「説明」より後ろにあります');
   }
