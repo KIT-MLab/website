@@ -6,10 +6,7 @@ pred = np.array([1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 accuracy = (pred == passed).mean()
 ones = passed.sum()
 zeros = len(passed) - ones
-if ones >= zeros:
-    baseline = ones / len(passed)
-else:
-    baseline = zeros / len(passed)
+baseline = max(ones, zeros) / len(passed)
 
 print(round(accuracy, 2))
 print(round(baseline, 2))

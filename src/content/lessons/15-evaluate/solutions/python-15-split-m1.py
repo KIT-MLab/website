@@ -16,9 +16,9 @@ test_scores = scores[test_idx]
 a = 0.0
 b = 0.0
 for i in range(1500):
-    z = a * train_hours + b
-    a = a - 0.02 * np.mean(2 * (z - train_scores) * train_hours)
-    b = b - 0.02 * np.mean(2 * (z - train_scores))
+    pred = a * train_hours + b
+    a = a - 0.02 * np.mean(2 * (pred - train_scores) * train_hours)
+    b = b - 0.02 * np.mean(2 * (pred - train_scores))
 
 train_loss = np.mean((a * train_hours + b - train_scores) ** 2)
 test_loss = np.mean((a * test_hours + b - test_scores) ** 2)

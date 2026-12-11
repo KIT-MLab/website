@@ -577,7 +577,7 @@ export const SYNTAX_CATEGORIES: SyntaxCategory[] = [
         note: '始まりを省くと先頭から、終わりを省くと最後まで',
         since: 'python-07-slice',
       },
-      { code: 'scores = np.array([40, 90, 55, 70, 30])\nk = 2\nprint(scores[:k])', result: '[40 90]', note: '始まりや終わりには変数も書ける', since: 'python-07-slice' },
+      { code: 'scores = np.array([40, 90, 55, 70, 30])\nk = 2\nprint(scores[:k])', result: '[40 90]', note: '始まりや終わりには変数も書ける', since: 'python-07-slice', also: ['python-15-split'] },
       {
         code: 's = np.array([40, 90, 55, 70, 30])\nprint(s[np.array([4, 0])])',
         result: '[30 40]',
@@ -1114,6 +1114,12 @@ export const SYNTAX_CATEGORIES: SyntaxCategory[] = [
     name: '評価',
     entries: [
       {
+        code: 'n = 6\nn_train = round(n * 0.8)\nprint(n_train, n - n_train)',
+        result: '5 1',
+        note: '人数の8割を整数に丸めて訓練データの人数にし、残りをテストデータの人数にする',
+        since: 'python-15-split',
+      },
+      {
         code: 'x = np.array([0, 1, 2])\ny = np.array([1, 3, 5])\nprint(np.round(np.polyfit(x, y, 1), 2))',
         result: '[2. 1.]',
         note: 'データに合う次数1の曲線（直線）の係数',
@@ -1126,9 +1132,33 @@ export const SYNTAX_CATEGORIES: SyntaxCategory[] = [
         since: 'python-15-overfit',
       },
       {
+        code: 'print(np.polyval(np.array([1, 0, 2]), 3))',
+        result: '11',
+        note: '係数 [1, 0, 2] の式 x² + 2 に 3 を入れる（係数は次数の高いほうから並ぶ）',
+        since: 'python-15-overfit',
+      },
+      {
+        code: 'x = np.array([0, 1, 2])\ny = np.array([1, 4, 4])\nprint(np.round(np.polyfit(x, y, 2), 2))',
+        result: '[-1.5  4.5  1. ]',
+        note: '係数が3つの次数2の曲線は、3つの点をちょうど通る',
+        since: 'python-15-overfit',
+      },
+      {
+        code: 'pred = np.array([1, 0, 1, 1])\ny = np.array([1, 0, 0, 1])\nprint((pred == y) * 1)',
+        result: '[1 1 0 1]',
+        note: '予測とラベルが合っている人を1、外れている人を0にする',
+        since: 'python-15-accuracy',
+      },
+      {
         code: 'pred = np.array([1, 0, 1, 1])\ny = np.array([1, 0, 0, 1])\nprint((pred == y).mean())',
         result: '0.75',
         note: '正解率（予測とラベルが一致した割合）',
+        since: 'python-15-accuracy',
+      },
+      {
+        code: 'y = np.array([0, 0, 0, 1])\nones = y.sum()\nzeros = len(y) - ones\nprint(max(ones, zeros) / len(y))',
+        result: '0.75',
+        note: 'ベースライン（人数の多いほうのラベルを全員の予測にしたときの正解率）。max は大きいほう（第4章4節）',
         since: 'python-15-accuracy',
       },
       {
@@ -1136,6 +1166,24 @@ export const SYNTAX_CATEGORIES: SyntaxCategory[] = [
         result: '2',
         note: '& は両方が True の位置だけ True。np.sum で True の個数を数える',
         since: 'python-15-confusion',
+      },
+      {
+        code: 'pred = np.array([1, 0, 1, 1])\ny = np.array([1, 0, 0, 1])\nprint(((pred == 1) & (y == 1)) * 1)',
+        result: '[1 0 0 1]',
+        note: '真陽性（予測が1で、ラベルも1）の人を1、そうでない人を0にする',
+        since: 'python-15-confusion',
+      },
+      {
+        code: 'train = np.array([2.0, 4.0, 6.0])\ntest = np.array([5.0, 8.0])\nprint(np.round((test - train.mean()) / train.std(), 2))',
+        result: '[0.61 2.45]',
+        note: 'テストデータも、訓練データの平均・標準偏差で標準化する',
+        since: 'python-15-study',
+      },
+      {
+        code: 'X_test = np.array([[0.85, 1.3], [-0.79, 0.38]])\nw = np.array([4.95, 1.56])\nb = 2.72\np = 1 / (1 + np.exp(-(X_test @ w + b)))\nprint((p >= 0.5) * 1)',
+        result: '[1 0]',
+        note: '学習した w と b で、テストデータを 0 と 1 に予測する',
+        since: 'python-15-study',
       },
     ],
   },

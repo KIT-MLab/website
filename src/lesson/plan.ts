@@ -203,7 +203,7 @@ export const PLAN: PlanRow[] = [
   },
   // 2026-12-11 代表「とりあえずはおすすめで良い」（DECISIONS.md「第12〜15章の立て直し・予習と集まりの分け方」）。
   // 予習（before）は考え方の節（コード無し）、集まりはコードの節。教材の節を指すだけで、回のための節は作らない。
-  // 第14章は組み直した（2026-12-11）。2/16 より先は、第15章を同じ形に組み直してから確定する（いまは仮）
+  // 第14・15章は組み直した（2026-12-11）。2/16 は第15章の考え方の節4つを予習にし、コードの節4つを扱う
   {
     kind: 'meet',
     no: '11',
@@ -271,7 +271,8 @@ export const PLAN: PlanRow[] = [
     goal: '学習と評価の流れを自分のコードで説明できる',
     big: true,
     online: true,
-    teach: { label: '訓練データとテストデータ・過学習', lessons: ['python-15-split', 'python-15-overfit'] },
+    before: { lessons: ['python-15-split-idea', 'python-15-overfit-idea', 'python-15-accuracy-idea', 'python-15-confusion-idea'] },
+    teach: { label: '予習の答え合わせ（5分）と、訓練データとテストデータ・過学習', lessons: ['python-15-split', 'python-15-overfit'] },
     together: [{ lesson: 'python-15-accuracy' }, { lesson: 'python-15-confusion' }],
     after: { lessons: ['python-15-split', 'python-15-overfit', 'python-15-accuracy', 'python-15-confusion'] },
   },
@@ -373,7 +374,7 @@ export const HOMEWORK: HomeworkRow[] = [
   { by: '2027-01-12', label: '13.8 重回帰 の問題・13.9・14.1（予習）', practice: [], lessons: ['python-13-multi', 'python-13-standardize-idea', 'python-14-label-idea'] },
   { by: '2027-01-19', label: '13.10 標準化・14.2 ラベル の問題・14.3・14.5（予習）', practice: [], lessons: ['python-13-standardize', 'python-14-label', 'python-14-sigmoid-idea', 'python-14-entropy-idea'] },
   { by: '2027-01-26', label: '14.4 シグモイド関数・14.6 交差エントロピー の問題・14.7（予習）', practice: [], lessons: ['python-14-sigmoid', 'python-14-entropy', 'python-14-logistic-idea'] },
-  { by: '2027-02-16', label: '14.8 ロジスティック回帰 の問題', practice: [], lessons: ['python-14-logistic'] },
+  { by: '2027-02-16', label: '14.8 ロジスティック回帰 の問題・15.1・15.3・15.5・15.7（予習）', practice: [], lessons: ['python-14-logistic', 'python-15-split-idea', 'python-15-overfit-idea', 'python-15-accuracy-idea', 'python-15-confusion-idea'] },
 ];
 
 /** ページ上の1段落の説明（第21.2節）。 */

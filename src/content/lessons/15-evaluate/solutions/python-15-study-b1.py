@@ -8,13 +8,14 @@ passed = (scores >= 60) * 1
 def sigmoid(z):
     return 1 / (1 + np.exp(-z))
 
-def grad_w(X, y, w, b):
-    p = sigmoid(X @ w + b)
-    return X.T @ (p - y) / len(y)
+def prob(X, w, b):
+    return sigmoid(X @ w + b)
 
-def grad_b(X, y, w, b):
-    p = sigmoid(X @ w + b)
-    return np.mean(p - y)
+def grad_w(X, error):
+    return X.T @ error / len(error)
+
+def grad_b(error):
+    return np.mean(error)
 
 seed = int(input())
 rng = np.random.default_rng(seed)
@@ -35,20 +36,17 @@ y_test = passed[test_idx]
 w = np.array([0.0, 0.0])
 b = 0.0
 for i in range(300):
-    gw = grad_w(X_train, y_train, w, b)
-    gb = grad_b(X_train, y_train, w, b)
-    w = w - 0.5 * gw
-    b = b - 0.5 * gb
+    p = prob(X_train, w, b)
+    error = p - y_train
+    w = w - 0.5 * grad_w(X_train, error)
+    b = b - 0.5 * grad_b(error)
 
-pred_test = (sigmoid(X_test @ w + b) >= 0.5) * 1
+pred_test = (prob(X_test, w, b) >= 0.5) * 1
 
 accuracy = (pred_test == y_test).mean()
 ones = y_test.sum()
 zeros = len(y_test) - ones
-if ones >= zeros:
-    baseline = ones / len(y_test)
-else:
-    baseline = zeros / len(y_test)
+baseline = max(ones, zeros) / len(y_test)
 
 tp = np.sum((pred_test == 1) & (y_test == 1))
 fn = np.sum((pred_test == 0) & (y_test == 1))
