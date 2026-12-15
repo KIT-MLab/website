@@ -76,11 +76,13 @@ interface Props {
    * answer（正解の式）と vars（名前ごとの乱数の作り方）は build-tests が読む。ここでは受け取るだけ
    */
   tokens?: string[];
+  /** 式の左に固定で出す名前（`x` なら「x =」）。値を書き換える式で、右辺だけを組み立てる（第27.2節） */
+  lhs?: string;
   answer?: string;
   vars?: Record<string, unknown>;
 }
 
-const { id, kind, starter, stdin, tests, syntax, nudge, level, name, template, answers, tokens } = Astro.props;
+const { id, kind, starter, stdin, tests, syntax, nudge, level, name, template, answers, tokens, lhs } = Astro.props;
 const fillWidth = kind === 'fill' ? fillSlotWidth(answers ?? []) : undefined;
 const fillNumeric = kind === 'fill' ? fillAllNumeric(answers ?? []) : undefined;
 
@@ -250,6 +252,7 @@ if (kind === 'choose') {
       fillWidth={fillWidth}
       fillNumeric={fillNumeric}
       tokens={tokens}
+      lhs={lhs}
     />
   </div>
 </section>

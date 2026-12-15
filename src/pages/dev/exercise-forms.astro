@@ -23,6 +23,7 @@ type Example = {
   answers?: (number | string)[];
   tol?: number;
   tokens?: string[];
+  lhs?: string;
   answer?: string;
   vars?: Record<string, unknown>;
   prompt: string;
@@ -86,6 +87,15 @@ const examples: Example[] = [
     prompt: '<p>入力の表 X、重み w、バイアス b から、全員の予測を出す式を組み立ててください。</p>',
   },
   {
+    id: 'dev-formula-update',
+    kind: 'formula',
+    tokens: ['x', 'lr', 'slope', '-', '+', '*'],
+    lhs: 'x',
+    answer: 'x - lr * slope',
+    vars: { x: [], lr: [], slope: [] },
+    prompt: '<p>lhs の見本。式の左に「x =」が固定で出て、右辺だけを組み立てます。採点も右辺だけです。</p>',
+  },
+  {
     id: 'dev-formula-logloss',
     kind: 'formula',
     tokens: ['-', 'np.mean(', 'np.sum(', 'y', 'p', 'n', 'np.log(', '1', '*', '+', '/', '(', ')'],
@@ -122,6 +132,7 @@ const dataJson = JSON.stringify(lessonData).replace(/</g, '\\u003c');
             answers={e.answers}
             tol={e.tol}
             tokens={e.tokens}
+            lhs={e.lhs}
             answer={e.answer}
             vars={e.vars}
           >

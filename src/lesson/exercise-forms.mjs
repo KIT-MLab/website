@@ -452,7 +452,7 @@ export function isFormKind(kind) {
 }
 
 const FILL_ATTRS = ['template', 'answers', 'tol'];
-const FORMULA_ATTRS = ['tokens', 'answer', 'vars'];
+const FORMULA_ATTRS = ['tokens', 'answer', 'vars', 'lhs'];
 
 /**
  * 検査（check-lessons・check-weekly・check-practice）が共通に見る、kind ごとの書き方。Python を動かさずに見られるものだけ。

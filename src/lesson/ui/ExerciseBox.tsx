@@ -43,6 +43,8 @@ type Props = {
   fillNumeric?: boolean;
   /** kind="formula" の並べるボタン（第27.2節） */
   tokens?: string[];
+  /** kind="formula" の式の左に固定で出す名前（第27.2節） */
+  lhs?: string;
 };
 
 /**
@@ -153,7 +155,7 @@ function saveDraft(id: string, code: string | null): void {
   }
 }
 
-export default function ExerciseBox({ id, kind, starter, stdin, choices, syntax, nudge, cases, template, fillWidth, fillNumeric, tokens }: Props) {
+export default function ExerciseBox({ id, kind, starter, stdin, choices, syntax, nudge, cases, template, fillWidth, fillNumeric, tokens, lhs }: Props) {
   const initial = starter ?? '';
   // 第0章の型（打つ練習・選ぶ練習）は Python を動かさない。
   // CodeMirror も Pyodide も通らない道にする（20-platform.md 第11.4節）
@@ -605,6 +607,7 @@ export default function ExerciseBox({ id, kind, starter, stdin, choices, syntax,
               組み立てた式
             </div>
             <output className="kit-formula__expr" aria-labelledby={`${id}-expr`}>
+              {lhs ? <span className="kit-formula__lhs">{`${lhs} = `}</span> : null}
               {expression}
             </output>
           </div>
