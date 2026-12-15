@@ -910,7 +910,7 @@ export const SYNTAX_CATEGORIES: SyntaxCategory[] = [
       {
         code: 'def f(x):\n    return (x - 3) ** 2 + 1\n\nx = 0\nh = 0.0001\nprint(round((f(x + h) - f(x)) / h, 4))',
         result: '-5.9999',
-        note: '傾きを1回求める（x を h だけ動かしたときの増え方 ÷ h）',
+        note: '傾きを1回求める（x を h だけ増やしたときの f(x) の増加量 ÷ h）',
         since: 'python-13-descent',
       },
       {
@@ -1134,7 +1134,7 @@ export const SYNTAX_CATEGORIES: SyntaxCategory[] = [
       {
         code: 'print(np.polyval(np.array([1, 0, 2]), 3))',
         result: '11',
-        note: '係数 [1, 0, 2] の式 x² + 2 に 3 を入れる（係数は次数の高いほうから並ぶ）',
+        note: '係数 [1, 0, 2] の式 x² + 2 に 3 を入れる（係数は次数の高い項から順に並ぶ）',
         since: 'python-15-overfit',
       },
       {

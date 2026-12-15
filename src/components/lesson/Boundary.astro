@@ -12,7 +12,7 @@ import { BOUNDARY_HIST, BOUNDARY_SHOW, BOUNDARY_PLOT, crossEntropy, boundaryHits
 interface Props {
   caption?: string;
 }
-const { caption = '学習につれて、合格と不合格の境目が動く' } = Astro.props;
+const { caption = '学習が進むにつれて、予測が合格と不合格に分かれる境界（決定境界）が動く' } = Astro.props;
 
 const id = nextId('boundary');
 const H0 = BOUNDARY_HIST[BOUNDARY_SHOW[0]];
@@ -27,7 +27,7 @@ const hit0 = boundaryHits(H0);
         <svg class="kit-secant__stop" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" /></svg>
         <svg class="kit-secant__play" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 1.8 L14 8 L3.5 14.2 Z" /></svg>
       </button>
-      <label for={`${id}-r`}>何回目か</label>
+      <label for={`${id}-r`}>更新の回数</label>
       <input
         id={`${id}-r`}
         class="kit-secant__range"
@@ -36,20 +36,20 @@ const hit0 = boundaryHits(H0);
         max={BOUNDARY_SHOW.length - 1}
         step="1"
         value="0"
-        aria-valuetext="0回目"
+        aria-valuetext="更新 0回"
         data-range
       />
-      <span class="kit-p3__state" data-state>{`${H0.i}回目  損失 = ${f1(crossEntropy(H0), 3)}  当たった人 ${hit0}/${N}`}</span>
+      <span class="kit-p3__state" data-state>{`更新 ${H0.i}回  損失 = ${f1(crossEntropy(H0), 3)}  予測が当たった人 ${hit0}/${N}`}</span>
     </div>
 
     <ul class="kit-secant__legend">
       <li><i class="kit-p3__sw-dot is-ai"></i>合格（●）</li>
       <li class="kit-p3__x-shu">× 不合格</li>
-      <li><i class="kit-secant__sw is-ink"></i>確率 0.5 の境目</li>
-      <li>地の色: 藍ほど合格の確率が高い、朱ほど低い</li>
+      <li><i class="kit-secant__sw is-ink"></i>決定境界（確率 0.5）</li>
+      <li>背景の色: 青が濃いほど合格の確率が高く、赤が濃いほど低い</li>
     </ul>
 
-    <div class="kit-p3__plot" data-panel set:html={svgWrap(BOUNDARY_PLOT.w, BOUNDARY_PLOT.h, drawBoundary(BOUNDARY_PLOT, H0, `${id}-0`), '境目が動く')} />
+    <div class="kit-p3__plot" data-panel set:html={svgWrap(BOUNDARY_PLOT.w, BOUNDARY_PLOT.h, drawBoundary(BOUNDARY_PLOT, H0, `${id}-0`), '決定境界が動く')} />
   </div>
 </figure>
 
@@ -80,11 +80,11 @@ const hit0 = boundaryHits(H0);
 
     function render() {
       const H = BOUNDARY_HIST[BOUNDARY_SHOW[k]];
-      panel.innerHTML = svgWrap(BOUNDARY_PLOT.w, BOUNDARY_PLOT.h, drawBoundary(BOUNDARY_PLOT, H, `${prefix}-0`), '境目が動く');
+      panel.innerHTML = svgWrap(BOUNDARY_PLOT.w, BOUNDARY_PLOT.h, drawBoundary(BOUNDARY_PLOT, H, `${prefix}-0`), '決定境界が動く');
       const hit = boundaryHits(H);
       range.value = String(k);
-      range.setAttribute('aria-valuetext', `${H.i}回目`);
-      state.textContent = `${H.i}回目  損失 = ${f1(crossEntropy(H), 3)}  当たった人 ${hit}/${N}`;
+      range.setAttribute('aria-valuetext', `更新 ${H.i}回`);
+      state.textContent = `更新 ${H.i}回  損失 = ${f1(crossEntropy(H), 3)}  予測が当たった人 ${hit}/${N}`;
     }
 
     const ticker = setupTicker({

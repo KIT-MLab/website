@@ -170,9 +170,9 @@ export const PLAN: PlanRow[] = [
     kind: 'meet',
     no: '8',
     date: '2026-11-24',
-    title: '全探索は試す数が多すぎる ／ 勾配降下法',
+    title: 'パラメータが増えると、全探索で試す数が多すぎる ／ 勾配降下法',
     goal: '',
-    teach: { label: '全探索は試す数が多すぎる', lessons: ['python-12-count'] },
+    teach: { label: 'パラメータが増えると、全探索で試す数が多すぎる', lessons: ['python-12-count'] },
     together: [{ lesson: 'python-13-descent' }],
     // 前提（傾き・微分係数の符号）は第10章1〜3節。集まりでは短く入れる
     before: { lessons: ['python-10-rate', 'python-10-derivative', 'python-10-direction'] },

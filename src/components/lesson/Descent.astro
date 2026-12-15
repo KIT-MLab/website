@@ -27,7 +27,7 @@ const paths = DESCENT_LRS.map((L) => gdPath(L.lr, DESCENT_STEPS));
         <svg class="kit-secant__stop" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" /></svg>
         <svg class="kit-secant__play" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 1.8 L14 8 L3.5 14.2 Z" /></svg>
       </button>
-      <label for={`${id}-r`}>何回目か</label>
+      <label for={`${id}-r`}>更新の回数</label>
       <input
         id={`${id}-r`}
         class="kit-secant__range"
@@ -36,14 +36,14 @@ const paths = DESCENT_LRS.map((L) => gdPath(L.lr, DESCENT_STEPS));
         max={DESCENT_STEPS}
         step="1"
         value="0"
-        aria-valuetext="0回目"
+        aria-valuetext="0回"
         data-range
       />
-      <span class="kit-p3__state" data-state>0回目</span>
+      <span class="kit-p3__state" data-state>0回</span>
     </div>
 
     <ul class="kit-secant__legend">
-      <li><i class="kit-secant__sw is-ink"></i>関数 (x − 3)² + 1</li>
+      <li><i class="kit-secant__sw is-ink"></i>f(x) = (x − 3)² + 1</li>
       <li><i class="kit-p3__sw-dot"></i>いまの x</li>
     </ul>
 
@@ -52,7 +52,7 @@ const paths = DESCENT_LRS.map((L) => gdPath(L.lr, DESCENT_STEPS));
         <div>
           <div class="kit-p3__mini-cap">学習率 {L.name}</div>
           <div class="kit-p3__plot" data-panel={i} set:html={svgWrap(DESCENT_PLOT.w, DESCENT_PLOT.h, drawValley(DESCENT_PLOT, paths[i], 0, `${id}-${i}`), `谷を下る点 学習率${L.lr}`)} />
-          <div class="kit-p3__mini-state" data-mini={i}>{`x = ${f1(paths[i][0], 2)}  値 = ${f1(VALLEY_F(paths[i][0]), 2)}`}</div>
+          <div class="kit-p3__mini-state" data-mini={i}>{`x = ${f1(paths[i][0], 2)}  f(x) = ${f1(VALLEY_F(paths[i][0]), 2)}`}</div>
         </div>
       ))}
     </div>
@@ -82,11 +82,11 @@ const paths = DESCENT_LRS.map((L) => gdPath(L.lr, DESCENT_STEPS));
           drawValley(DESCENT_PLOT, paths[i], k, `${prefix}-${i}`),
           `谷を下る点 学習率${L.lr}`,
         );
-        minis[i].textContent = `x = ${f1(paths[i][k], 2)}  値 = ${f1(VALLEY_F(paths[i][k]), 2)}`;
+        minis[i].textContent = `x = ${f1(paths[i][k], 2)}  f(x) = ${f1(VALLEY_F(paths[i][k]), 2)}`;
       });
       range.value = String(k);
-      range.setAttribute('aria-valuetext', `${k}回目`);
-      state.textContent = `${k}回目`;
+      range.setAttribute('aria-valuetext', `${k}回`);
+      state.textContent = `${k}回`;
     }
 
     const ticker = setupTicker({
