@@ -12,6 +12,7 @@
  * 検査24（規則の正解率ランキング <RuleBoard> の置き場所と props）は同 第9節で足した。
  * 検査25（スライド。frontmatter の slides と本文の <Slides deck> の置き場所と中身の形）は同 第10節で足した。
  * 検査26（節に添えるファイル。frontmatter の files）は design/spec/57-lesson-files.md 第3.3節で足した。
+ * 検査27（説明の図の部品に渡したデータで図が描けること）は10-lesson-and-writing.md 第11.4節で足した。
  *
  *   node scripts/check-lessons.mjs
  */
@@ -19,7 +20,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { glossaryWords, loadGlossary } from './glossary.mjs';
-import { exampleLeak, parseLesson, plainText, withoutFacilitate } from './parse-lesson.mjs';
+import { evalAttribute, exampleLeak, parseLesson, plainText, withoutFacilitate } from './parse-lesson.mjs';
 import { checkProblemForm, loadGeneratedExpect } from './problem-form.mjs';
 import {
   ABSTRACT,
@@ -48,6 +49,7 @@ import { LABELED_REF_RE, buildSectionRefs } from './section-refs.mjs';
 import { MEMBERS_ONLY_CHAPTERS, partOfChapter } from './parts.mjs';
 import { deckById, deckProblems } from '../src/lesson/slides/decks.mjs';
 import { formRuleProblems, isFormKind } from '../src/lesson/exercise-forms.mjs';
+import { FIGURE_PARTS } from '../src/lesson/figure-parts.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const LESSONS_DIR = join(ROOT, 'src', 'content', 'lessons');
@@ -688,6 +690,19 @@ for (const file of files) {
           add(26, 1, `files: ${name}: 1MB を超えています`);
         }
       }
+    }
+  }
+
+  /* --- 検査27 説明の図の部品（<NamedFormula> など。10-lesson-and-writing.md 第11.4節） ---
+     節のページは開かれるたびに組み立てるので、部品が Error を投げてもビルドは止まらない。
+     ここで画面と同じ関数を呼び、描けない図をビルドの前に落とす */
+  for (const c of lesson.components) {
+    const draw = FIGURE_PARTS[c.name];
+    if (!draw) continue;
+    try {
+      draw(Object.fromEntries(Object.entries(c.attrs).map(([k, v]) => [k, evalAttribute(v)])));
+    } catch (err) {
+      add(27, c.line, err.message);
     }
   }
 }

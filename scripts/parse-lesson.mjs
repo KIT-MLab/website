@@ -17,11 +17,15 @@
  * つまりコード中の「\」は JavaScript の規則で解釈される（`\\n` と書くと Python の `\n`）。
  */
 
+import { FIGURE_PARTS } from '../src/lesson/figure-parts.mjs';
+
 // Guess（みんなの予想ボード。design/spec/53-ml-intro.md 第7節）も部品として拾う。部品は本文の字数・文の長さの
 // 検査から外れる（問いは「"女性なら生き残った" と…」のような話し言葉で、地の文の決まりに当てはめない）
 // RuleBoard（規則の正解率ランキング。同 第9節）も同じく部品として拾う
 // Slides（本文の中に置くスライド。同 第10節。2026-09-29）も同じ
-const COMPONENTS = ['Run', 'Exercise', 'Level0', 'Experiment', 'Keys', 'Figure', 'Secant', 'Descent', 'FitLine', 'Boundary', 'Overfit', 'Guess', 'RuleBoard', 'Slides', 'Compare'];
+// 説明の図の部品（NamedFormula など。src/lesson/figure-parts.mjs）の中の字は、「説明」の字数に数えない（2026-12-15。
+// 文章を図に移すための部品なので、数えると図に移した分だけ上限に当たる。10-lesson-and-writing.md 第11.4節）
+const COMPONENTS = ['Run', 'Exercise', 'Level0', 'Experiment', 'Keys', 'Figure', 'Secant', 'Descent', 'FitLine', 'Boundary', 'Overfit', 'Guess', 'RuleBoard', 'Slides', 'Compare', ...Object.keys(FIGURE_PARTS)];
 
 export function lineOf(text, index) {
   let line = 1;

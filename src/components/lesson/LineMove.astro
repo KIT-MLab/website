@@ -1,0 +1,82 @@
+---
+/**
+ * <LineMove> — a か b を h 増やしたときの、直線 ax ＋ b と予測の動き（第13章5節）。
+ *
+ *   <LineMove a={2} b={1} x={3} y={12} move="a" />
+ *
+ * a を動かすと直線は (0, b) を中心に回り、b を動かすと平行に動く。x と y は、見ている1人の特徴量と実際の点数。
+ * 目盛りと見せる範囲はデータから決める。h は見えるように大きめに描く（LINE_MOVE_H）。
+ * データの確かめは src/lesson/figure-parts.mjs の checkLineMove（検査27）。
+ */
+import { LINE_MOVE_H, checkLineMove } from '../../lesson/figure-parts.mjs';
+import { axes, plot, svgWrap } from '../../lesson/ui/part3-figures';
+
+interface Props {
+  caption?: string;
+  a: number;
+  b: number;
+  x: number;
+  y: number;
+  /** 増やすほう */
+  move: 'a' | 'b';
+}
+const props = Astro.props as Props;
+checkLineMove(props);
+const { caption, a, b, x, y, move } = props;
+
+const ticks = (max: number) => {
+  const raw = max / 5;
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 4, 5, 10].map((k) => k * mag).find((v) => v >= raw)!;
+  return Array.from({ length: Math.floor(max / step) + 1 }, (_, i) => Number((i * step).toFixed(10)));
+};
+const xMax = x * 1.8;
+const yMax = y * 1.2;
+const P = plot(320, 240, [0, xMax], [0, yMax], { l: 34, r: 8, t: 22, b: 34 });
+const f = (v: number) => v.toFixed(1);
+const pred = a * x + b;
+const a2 = move === 'a' ? a + LINE_MOVE_H : a;
+const b2 = move === 'b' ? b + LINE_MOVE_H : b;
+const after = a2 * x + b2;
+/* 直線は枠の上か右の端で止める */
+const line = (p: number, q: number, cls: string) => {
+  const xe = p > 0 ? Math.min(xMax, (yMax - q) / p) : xMax;
+  return `<line class="${cls}" x1="${f(P.X(0))}" y1="${f(P.Y(q))}" x2="${f(P.X(xe))}" y2="${f(P.Y(p * xe + q))}"/>`;
+};
+/* 地の色の縁取りは、字より先に別に描く。1つの text にすると、色の違う字（hx の x）の縁取りが前の字を削る */
+const label = (tx: number, ty: number, s: string, cls = '', anchor = 'start') =>
+  [' kit-fp__halo', '']
+    .map((layer) => `<text class="kit-fp__jp ${cls}${layer}" x="${f(tx)}" y="${f(ty)}" font-size="12.5" text-anchor="${anchor}">${s}</text>`)
+    .join('');
+const px = P.X(x);
+const bx = px + 9;
+const svg = svgWrap(
+  P.w,
+  P.h,
+  axes(P, ticks(xMax), ticks(yMax), '勉強時間 x') +
+    label(4, 13, '点数', 'ink2') +
+    line(a, b, 'kit-p3__cur') +
+    line(a2, b2, 'kit-fp__after') +
+    `<line class="kit-p3__resid" x1="${f(px)}" x2="${f(px)}" y1="${f(P.Y(pred))}" y2="${f(P.Y(y))}"/>` +
+    label(px - 8, P.Y((after + y) / 2) + 2, '誤差 e', 'ink2', 'end') +
+    `<circle class="kit-p3__pt-tr" cx="${f(px)}" cy="${f(P.Y(y))}" r="5"/>` +
+    label(px, P.Y(y) - 10, `実際の点数 ${y}`, '', 'middle') +
+    `<circle class="kit-p3__now" cx="${f(px)}" cy="${f(P.Y(pred))}" r="4.5"/>` +
+    label(px + 10, P.Y(pred) + 17, `予測 ${pred}`, 'shu') +
+    `<circle class="kit-fp__after-pt" cx="${f(px)}" cy="${f(P.Y(after))}" r="4"/>` +
+    `<path class="kit-fp__mark" d="M${f(bx - 3)} ${f(P.Y(pred))} H${f(bx)} V${f(P.Y(after))} H${f(bx - 3)}"/>` +
+    label(bx + 6, (P.Y(pred) + P.Y(after)) / 2 + 4, move === 'a' ? 'h<tspan class="ai b">x</tspan> 増える' : 'h 増える', 'b'),
+  `${move} を h 増やしたときの直線。予測は ${move === 'a' ? 'hx' : 'h'} 増える`,
+);
+---
+
+<figure class="kit-fig kit-fp">
+  {caption && <p class="kit-fig__cap">{caption}</p>}
+  <div class="kit-fig__in kit-fp__in">
+    <ul class="kit-secant__legend">
+      <li><i class="kit-secant__sw is-shu"></i>a ＝ {a}、b ＝ {b}</li>
+      <li><i class="kit-fp__sw-after"></i>{move} を h 増やしたあと（h は大きめに描いています）</li>
+    </ul>
+    <Fragment set:html={svg} />
+  </div>
+</figure>

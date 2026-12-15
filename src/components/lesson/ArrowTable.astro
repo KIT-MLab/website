@@ -1,0 +1,39 @@
+---
+/**
+ * <ArrowTable> — 表と、列の下から値を指す矢印（10-lesson-and-writing.md 第11.4節「説明の図の部品」）。
+ * 列の数がどの値に近づくか、列の平均が何になるか、を見せる。
+ *
+ *   <ArrowTable
+ *     params={['a']}
+ *     head={['a', '損失', '増え方 ÷ h']}
+ *     rows={[['2', '25', '—'], ['2.1', '22.09', '−29.1'], ['2.01', '24.7009', '−29.91']]}
+ *     arrows={[{ col: '増え方 ÷ h', op: 'h を小さくすると近づく', to: '−30', name: 'a についての偏微分係数' }]}
+ *     notes={['h は a の増え方（0.1 と 0.01）']}
+ *   />
+ *
+ * ・arrows の col は、head に書いた見出しそのまま。矢印は何本でも置ける
+ * ・rows はどのマスにも値を書く。空のマスは答えを打つ枠に見えるので、'' を渡すと落ちる（head は '' でよい）
+ * ・表の数だけを見せるなら Markdown の表でよい。矢印で指すものがあるときに使う
+ *
+ * **座標は書かない。** 描き方と確かめは src/lesson/figure-parts.mjs（検査27）。
+ */
+import { arrowTableSvg } from '../../lesson/figure-parts.mjs';
+
+interface Props {
+  caption?: string;
+  head: string[];
+  rows: string[][];
+  /** op は矢印の横、to は矢印の先、name はその下に出る */
+  arrows: { col: string; op?: string; to: string; name?: string }[];
+  /** 図の下に小さく添える行 */
+  notes?: string[];
+  params?: string[];
+  features?: string[];
+}
+const props = Astro.props as Props;
+---
+
+<figure class="kit-fig kit-fp">
+  {props.caption && <p class="kit-fig__cap">{props.caption}</p>}
+  <div class="kit-fig__in kit-fp__in" set:html={arrowTableSvg(props)} />
+</figure>

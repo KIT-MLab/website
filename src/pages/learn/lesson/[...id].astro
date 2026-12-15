@@ -27,6 +27,11 @@ import Descent from '../../../components/lesson/Descent.astro';
 import FitLine from '../../../components/lesson/FitLine.astro';
 import Boundary from '../../../components/lesson/Boundary.astro';
 import Overfit from '../../../components/lesson/Overfit.astro';
+import NamedFormula from '../../../components/lesson/NamedFormula.astro';
+import CalcFlow from '../../../components/lesson/CalcFlow.astro';
+import ChainRule from '../../../components/lesson/ChainRule.astro';
+import ArrowTable from '../../../components/lesson/ArrowTable.astro';
+import LineMove from '../../../components/lesson/LineMove.astro';
 import Facilitate from '../../../components/lesson/Facilitate.astro';
 import FacilitateHidden from '../../../components/lesson/FacilitateHidden.astro';
 import TermPanel from '../../../components/lesson/TermPanel.astro';
@@ -105,7 +110,11 @@ const railChapters = canSee
     })
   : [];
 
-const Content = canSee && entry ? (await render(entry)).Content : null;
+const rendered = canSee && entry ? await render(entry) : null;
+const Content = rendered?.Content ?? null;
+/* 考え方の節（frontmatter の idea）で、説明を h3 の見出しごとの「図1つ＋2〜3文」に分けたときは、
+   見出しの上に罫を引き「1／8」の番号を付ける（10-lesson-and-writing.md 第11.4節。DECISIONS.md 2026-12-15 の案2） */
+const stepCount = entry?.data.idea ? (rendered?.headings ?? []).filter((h) => h.depth === 3).length : 0;
 
 const lessonData =
   canSee && entry ? ((generated as { lessons: Record<string, unknown> }).lessons[entry.data.id] ?? null) : null;
@@ -259,8 +268,8 @@ const notes = isStaff && entry && config ? await notesForLesson(config.db, entry
           </div>
         )}
 
-        <article class="lesson-body" data-exq={oneAtATime} data-send-now={membersOnly ? '' : undefined}>
-          <Content components={{ Run, Exercise, Input, Output, Level0, Keys, Figure, Secant, Descent, FitLine, Boundary, Overfit, Facilitate: FacilitateFor, Guess, RuleBoard, Slides: SlidesInBody, SectionSyntax, Compare,...(member && lockedSectionHrefs.size === 0 ? {} : { a: PlainMembersLink }) }} />
+        <article class:list={['lesson-body', stepCount > 2 && 'lesson-body--steps']} style={stepCount > 2 ? `--steps: "／${stepCount}"` : undefined} data-exq={oneAtATime} data-send-now={membersOnly ? '' : undefined}>
+          <Content components={{ Run, Exercise, Input, Output, Level0, Keys, Figure, Secant, Descent, FitLine, Boundary, Overfit, NamedFormula, CalcFlow, ChainRule, ArrowTable, LineMove, Facilitate: FacilitateFor, Guess, RuleBoard, Slides: SlidesInBody, SectionSyntax, Compare,...(member && lockedSectionHrefs.size === 0 ? {} : { a: PlainMembersLink }) }} />
 
           <nav class="lesson-nav" aria-label="節の移動">
             {prev ? <a href={lessonHref(prev.id)}>← 前の節へ　{prev.data.title}</a> : <span class="lesson-nav__spacer" />}

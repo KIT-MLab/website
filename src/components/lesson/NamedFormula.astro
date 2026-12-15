@@ -1,0 +1,42 @@
+---
+/**
+ * <NamedFormula> — 名前付きの式（10-lesson-and-writing.md 第11.4節「説明の図の部品」）。
+ * 式の部分に罫を引いて、名前を付ける。2行目に例の数を並べられる。
+ *
+ *   <NamedFormula
+ *     formula="予測 ＝ a × 勉強時間 ＋ b"
+ *     example="7 ＝ 2 × 3 ＋ 1"
+ *     params={['a', 'b']}
+ *     features={['勉強時間']}
+ *     names={[
+ *       { part: '勉強時間', name: '特徴量 x' },
+ *       { part: ['a', 'b'], name: 'パラメータ（学習で値を決める数）' },
+ *     ]}
+ *   />
+ *
+ * **座標は書かない。** 罫の位置・名前を置く段・字の大きさは部品が決める。描き方と確かめは
+ * src/lesson/figure-parts.mjs（検査27 が同じものを呼び、間違いはビルドの前に落とす）。
+ */
+import { namedFormulaSvg } from '../../lesson/figure-parts.mjs';
+
+interface Props {
+  /** 図の上に出す短い題。すぐ上に見出しがあるときは書かない */
+  caption?: string;
+  /** 式。部分の間は半角の空白で区切る */
+  formula: string;
+  /** 例の数。空白で区切った数を formula とそろえる（1つずつ真下に並ぶ） */
+  example?: string;
+  /** part は formula の中の文字そのまま。並びで渡すと、1つの名前でまとめて指す */
+  names: { part: string | string[]; name: string }[];
+  /** 朱で書く名前（パラメータ） */
+  params?: string[];
+  /** 藍で書く名前（特徴量） */
+  features?: string[];
+}
+const props = Astro.props as Props;
+---
+
+<figure class="kit-fig kit-fp">
+  {props.caption && <p class="kit-fig__cap">{props.caption}</p>}
+  <div class="kit-fig__in kit-fp__in" set:html={namedFormulaSvg(props)} />
+</figure>

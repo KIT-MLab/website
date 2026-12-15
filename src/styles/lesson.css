@@ -2052,6 +2052,68 @@
 .kit-p3__cell-shu { fill: var(--l-shu); }
 
 /* ============================================================
+ * 説明の図の部品 <NamedFormula> <CalcFlow> <ChainRule> <ArrowTable> <LineMove>
+ * （10-lesson-and-writing.md 第11.4節。試作 linear-idea-proto.astro の案2）。
+ * 枠と題は <Figure> と同じ。SVG の中の字の大きさと位置は src/lesson/figure-parts.mjs が決める。
+ * 色は墨・朱（パラメータ）・藍（特徴量）だけ。
+ * ============================================================ */
+.kit-fp__in { padding: 14px 12px 10px; }
+.kit-fp__in > svg {
+  display: block;
+  width: 100%;
+  max-width: 430px; /* 広い画面で字が大きくなりすぎないように抑える */
+  height: auto;
+  margin: 0 auto;
+}
+.kit-fp__in > .kit-secant__legend { margin-bottom: 6px; }
+
+@media (max-width: 640px) {
+  .kit-fp__in { padding: 10px 4px 8px; }
+}
+
+.kit-fp__ex { font-family: "IBM Plex Mono", "BIZ UDPGothic", monospace; fill: var(--l-strong); }
+.kit-fp__sym { font-family: "Times New Roman", Times, Georgia, serif; fill: var(--l-strong); }
+.kit-fp__jp { font-family: var(--font-body); fill: var(--l-strong); }
+.kit-fp .b { font-weight: 700; }
+.kit-fp :is(text, tspan).shu { fill: var(--l-shu); }
+.kit-fp :is(text, tspan).ai { fill: var(--l-ai); }
+.kit-fp text.ink2 { fill: var(--l-ink-2); }
+.kit-fp__halo { paint-order: stroke; stroke: var(--l-card); stroke-width: 6px; stroke-linejoin: round; }
+
+.kit-fp__box { fill: var(--l-card); stroke: var(--l-strong); stroke-width: 1.2; }
+.kit-fp__box.strong { stroke-width: 2.4; }
+.kit-fp__rule { stroke: var(--l-rule); stroke-width: 1; }
+.kit-fp__line { stroke: var(--l-strong); stroke-width: 1.4; }
+.kit-fp__head { fill: var(--l-strong); }
+.kit-fp__mark { fill: none; stroke: var(--l-strong); stroke-width: 1.3; }
+.kit-fp :is(.kit-fp__line, .kit-fp__mark).shu { stroke: var(--l-shu); }
+.kit-fp__head.shu { fill: var(--l-shu); }
+.kit-fp__mark.ai { stroke: var(--l-ai); }
+.kit-fp :is(.kit-fp__box, .kit-fp__line).dash { stroke-dasharray: 4 3; }
+.kit-fp__after { stroke: var(--l-shu); stroke-width: 2; stroke-dasharray: 6 4; }
+.kit-fp__after-pt { fill: var(--l-card); stroke: var(--l-shu); stroke-width: 2; }
+.kit-fp__sw-after { display: inline-block; width: 22px; height: 0; border-top: 2px dashed var(--l-shu); }
+
+/* 考え方の節の「図1つ＋2〜3文」の組（[...id].astro が h3 の数を --steps に入れる） */
+.lesson-body--steps { counter-reset: step; }
+.lesson-body--steps > h3 {
+  counter-increment: step;
+  margin: 34px 0 10px;
+  padding-top: 14px;
+  border-top: 2px solid var(--l-strong);
+  letter-spacing: 0.02em;
+  line-height: 1.6;
+}
+.lesson-body--steps > h3::before {
+  content: counter(step) var(--steps) "　";
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0;
+  color: var(--l-shu);
+}
+.lesson-body > .kit-fp { margin-bottom: 14px; }
+
+/* ============================================================
  * 用語を検索する右の欄（20-platform.md 第18章。試作 案B）。
  * 幅1280px以上は帯の下に固定した常設の欄。それより狭い画面は右からの重なり
  * （帯の「用語を検索」ボタンで開閉。#kit-term-toggle は [...id].astro が topbar-extra に置く）。

@@ -1,0 +1,40 @@
+---
+/**
+ * <ChainRule> — 連鎖律の図（10-lesson-and-writing.md 第11.4節「説明の図の部品」）。
+ * 枝（a など）→ 途中の値（e）→ 出力（L）を矢印でつなぎ、矢印ごとの偏微分係数と、その積を出す。
+ *
+ *   <ChainRule
+ *     params={['a']}
+ *     features={['x']}
+ *     trunk={[
+ *       { v: 'L', name: '損失', formula: 'L ＝ e²' },
+ *       { v: 'e', name: '誤差', formula: 'e ＝ ax ＋ b − y', coef: '2e', example: '2 × (−5)' },
+ *     ]}
+ *     branches={[{ v: 'a', name: 'パラメータ', coef: 'x', example: '3', product: '2ex', productExample: '−30' }]}
+ *   />
+ *
+ * ・∂L/∂e などの記号は、v から部品が作る。書き手は係数（coef）だけを書く
+ * ・枝は3つまで（w1・w2・b）。並べると、積は枝ごとに1行ずつ出る
+ * ・途中の値が2つ以上なら trunk に足す（L、p、z の順。出力の側から書く）
+ * ・例の数（example・productExample）は、全部書くか、1つも書かないか
+ *
+ * **座標は書かない。** 描き方と確かめは src/lesson/figure-parts.mjs（検査27）。
+ */
+import { chainRuleSvg } from '../../lesson/figure-parts.mjs';
+
+interface Props {
+  caption?: string;
+  /** 出力の側から順に。coef は「1つ前の文字を、この文字で偏微分した係数」（先頭には書かない） */
+  trunk: { v: string; name?: string; formula?: string; coef?: string; example?: string }[];
+  /** 最後の trunk につながる枝。product は、全部の矢印の係数を掛けて整理した式 */
+  branches: { v: string; name?: string; coef: string; example?: string; product: string; productExample?: string }[];
+  params?: string[];
+  features?: string[];
+}
+const props = Astro.props as Props;
+---
+
+<figure class="kit-fig kit-fp">
+  {props.caption && <p class="kit-fig__cap">{props.caption}</p>}
+  <div class="kit-fig__in kit-fp__in" set:html={chainRuleSvg(props)} />
+</figure>

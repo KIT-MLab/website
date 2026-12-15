@@ -58,7 +58,7 @@
 | `class`、`self`、`super().__init__()` | `nn.Module`（21.5） | `00-overview.md` 第2.4節のとおり「PyTorch の `nn.Module` の章」で差し込む |
 | `with` 文 | `torch.no_grad()` | **21.6 で教える**（H = 案2）。第1部で教えていないので、新しく出す書き方として 21.6 で差し込む |
 | 辞書 | 28.1（文字に番号を付ける） | そこで差し込む |
-| 連鎖律、`e^x`・`log x` の微分 | 第6部 | **数IIIの内容**（`00-overview.md` 第2.2節「数IIIは前提にしない」）。22.1・22.2 で、数値で確かめてから使う |
+| 連鎖律、`e^x`・`log x` の微分 | 第6部 | **数IIIの内容**（`00-overview.md` 第2.2節「数IIIは前提にしない」）。22.1・22.2 で、数値で確かめてから使う。**2026-12-15: 連鎖律は第13章5節で先に教えた**（L ＝ e²、e ＝ ax ＋ b − y の1段だけ。数IIIは前提にしていない）。第22章では、2段以上に重ねた所と、ネットワークの形に使うところから始める |
 | 記号 `∂` | 第6部 | `40-part2-curriculum.md` 第3章「記号 `∂` は第6部まで出さない」。22.1 で初めて出す |
 
 ---
@@ -660,7 +660,7 @@ G = 案1（「練習編4だけ置く」）により、第6部の後に練習編�
 | 自動微分 | automatic differentiation | 21-pytorch | |
 | オプティマイザ | optimizer | 21-pytorch | オプティマイザ（最適化手法） |
 | クラス | class | 21-pytorch | |
-| 連鎖律 | chain rule | 22-backprop | |
+| 連鎖律 | chain rule | 13-regression | |
 | 合成関数 | composite function | 22-backprop | |
 | 計算グラフ | computational graph | 22-backprop | |
 | 外積 | outer product | 22-backprop | 数Cの「外積（クロス積）」とは別物。初出で断る |

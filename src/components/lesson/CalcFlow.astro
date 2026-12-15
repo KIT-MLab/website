@@ -1,0 +1,50 @@
+---
+/**
+ * <CalcFlow> — 計算の流れ（10-lesson-and-writing.md 第11.4節「説明の図の部品」）。
+ * 箱を上から下へ矢印でつなぐ。矢印に計算（op）と例の式（calc）、箱に値（value）か式（formula）を書く。
+ *
+ *   <CalcFlow
+ *     params={['a', 'b']}
+ *     steps={[
+ *       { name: '勉強時間', value: '3' },
+ *       { name: '予測', value: '7', op: '× a ＋ b', calc: '2 × 3 ＋ 1 ＝ 7' },
+ *     ]}
+ *   />
+ *
+ * 枝分かれ: steps の1つを箱の並びにすると、横に並ぶ（3つまで）。次も同じ数なら縦につながり、1つなら合流する。
+ *   steps={[{ name: '誤差' }, [{ name: 'a の勾配' }, { name: 'b の勾配' }], [{ name: '新しい a' }, { name: '新しい b' }]]}
+ * 強調: 箱に strong: true。枠が太くなる。
+ * 横に外す箱: 箱に aside: { name: '損失', note: 'この計算には使わない' }。破線でつながる。
+ * 区間の罫: spans={[{ from: '予測', to: '損失', name: '1人ぶん' }]}。from・to は箱の name。左の余白に罫と縦書きの名前が出る。
+ *
+ * **座標は書かない。** 描き方と確かめは src/lesson/figure-parts.mjs（検査27）。
+ */
+import { calcFlowSvg } from '../../lesson/figure-parts.mjs';
+
+interface Box {
+  name: string;
+  /** 箱の右に大きく出す例の値 */
+  value?: string;
+  /** 箱の2行目に出す式 */
+  formula?: string;
+  /** 前の箱からの矢印に書く計算。枝分かれ・合流する矢印には書けない */
+  op?: string;
+  /** op の下に薄く出す、例の数の式 */
+  calc?: string;
+  strong?: boolean;
+  aside?: { name: string; note: string };
+}
+interface Props {
+  caption?: string;
+  steps: (Box | Box[])[];
+  spans?: { from: string; to: string; name: string }[];
+  params?: string[];
+  features?: string[];
+}
+const props = Astro.props as Props;
+---
+
+<figure class="kit-fig kit-fp">
+  {props.caption && <p class="kit-fig__cap">{props.caption}</p>}
+  <div class="kit-fig__in kit-fp__in" set:html={calcFlowSvg(props)} />
+</figure>
