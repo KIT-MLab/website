@@ -2,7 +2,7 @@
 /**
  * <Descent> — 谷を下る点（design/spec/50-part3-curriculum.md 第5節、案B）。
  * 第13章4節（学習率と発散）。関数 (x - 3)**2 + 1、x = 0 から、学習率
- * 0.05・0.3・1.05 の3つを、小さな図を横に並べて同じ歩数（0〜20歩）だけ進める。
+ * 0.05・0.3・1.05 の3つを、小さな図を横に並べて同じ回数（0〜20回）だけ更新する。
  * 数・見た目は承認された試作（p3-figures.html）の図1をそのまま移す。
  *
  * データは src/lesson/ui/part3-figures.ts に1つだけ置く（本文からは変えられない）。
@@ -13,7 +13,7 @@ import { DESCENT_LRS, DESCENT_STEPS, DESCENT_PLOT, gdPath, drawValley, VALLEY_F,
 interface Props {
   caption?: string;
 }
-const { caption = '同じ歩数で、学習率だけ違う' } = Astro.props;
+const { caption = '更新の回数は同じで、学習率だけ違う' } = Astro.props;
 
 const id = nextId('descent');
 const paths = DESCENT_LRS.map((L) => gdPath(L.lr, DESCENT_STEPS));
@@ -27,7 +27,7 @@ const paths = DESCENT_LRS.map((L) => gdPath(L.lr, DESCENT_STEPS));
         <svg class="kit-secant__stop" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" /></svg>
         <svg class="kit-secant__play" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 1.8 L14 8 L3.5 14.2 Z" /></svg>
       </button>
-      <label for={`${id}-r`}>何歩目か</label>
+      <label for={`${id}-r`}>何回目か</label>
       <input
         id={`${id}-r`}
         class="kit-secant__range"
@@ -36,10 +36,10 @@ const paths = DESCENT_LRS.map((L) => gdPath(L.lr, DESCENT_STEPS));
         max={DESCENT_STEPS}
         step="1"
         value="0"
-        aria-valuetext="0歩目"
+        aria-valuetext="0回目"
         data-range
       />
-      <span class="kit-p3__state" data-state>0歩目</span>
+      <span class="kit-p3__state" data-state>0回目</span>
     </div>
 
     <ul class="kit-secant__legend">
@@ -85,8 +85,8 @@ const paths = DESCENT_LRS.map((L) => gdPath(L.lr, DESCENT_STEPS));
         minis[i].textContent = `x = ${f1(paths[i][k], 2)}  値 = ${f1(VALLEY_F(paths[i][k]), 2)}`;
       });
       range.value = String(k);
-      range.setAttribute('aria-valuetext', `${k}歩目`);
-      state.textContent = `${k}歩目`;
+      range.setAttribute('aria-valuetext', `${k}回目`);
+      state.textContent = `${k}回目`;
     }
 
     const ticker = setupTicker({
