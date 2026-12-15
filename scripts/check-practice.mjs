@@ -323,7 +323,7 @@ for (const file of files) {
     const BOUND = '[^A-Za-z0-9_]';
     const ascii = (w) => [...w].every((c) => c.charCodeAt(0) < 128);
     const hit = (text, w) =>
-      ascii(w) ? new RegExp('(^|' + BOUND + ')' + w.split('.').join('[.]') + '($|' + BOUND + ')').test(text) : text.includes(w);
+      ascii(w) ? new RegExp('(^|' + BOUND + ')' + w.split('.').join('[.]') + '($|' + BOUND + ')').test(text) : glossary.filter((g) => g.word !== w && g.word.includes(w)).reduce((s, g) => s.split(g.word).join(''), text).includes(w);
     for (const term of glossary) {
       if (allowed(term.chapter)) continue;
       const line = prose.split('\n').find((l) => hit(l, term.word));

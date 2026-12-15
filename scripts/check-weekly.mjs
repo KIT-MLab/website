@@ -287,7 +287,7 @@ for (const file of weeklyFiles) {
     const hit2 = (text, w) =>
       ascii(w)
         ? new RegExp('(^|' + BOUND + ')' + w.split('.').join('[.]') + '($|' + BOUND + ')').test(text)
-        : text.includes(w);
+        : glossary.filter((g) => g.word !== w && g.word.includes(w)).reduce((s, g) => s.split(g.word).join(''), text).includes(w);
     for (const term of glossary) {
       if (allowedChapters.has(term.chapter)) continue;
       const line = prose.split('\n').find((l) => hit2(l, term.word));

@@ -758,7 +758,7 @@ for (const file of files) {
   const hit = (text, w) =>
     ascii(w)
       ? new RegExp('(^|' + BOUND + ')' + w.split('.').join('[.]') + '($|' + BOUND + ')').test(text)
-      : text.includes(w);
+      : glossary.filter((g) => g.word !== w && g.word.includes(w)).reduce((s, g) => s.split(g.word).join(''), text).includes(w);
   const chapterAt = new Map([...new Set(codeOf.map((l) => l.chapter))].map((c, i) => [c, i]));
   for (const lesson of codeOf) {
     for (const term of glossary) {

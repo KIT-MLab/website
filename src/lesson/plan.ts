@@ -203,7 +203,7 @@ export const PLAN: PlanRow[] = [
   },
   // 2026-12-11 代表「とりあえずはおすすめで良い」（DECISIONS.md「第12〜15章の立て直し・予習と集まりの分け方」）。
   // 予習（before）は考え方の節（コード無し）、集まりはコードの節。教材の節を指すだけで、回のための節は作らない。
-  // 第14・15章は組み直した（2026-12-11）。2/16 は第15章の考え方の節4つを予習にし、コードの節4つを扱う
+  // 第14・15章は組み直した（2026-12-11）。第15章は 2/16・2/23 の2回に分け、それぞれ考え方の節2つを予習にする
   {
     kind: 'meet',
     no: '11',
@@ -263,23 +263,36 @@ export const PLAN: PlanRow[] = [
     after: { lessons: ['python-14-logistic'] },
   },
   { kind: 'off', date: '2027-02-02', dateLabel: '2/2・2/9', title: '試験の前の週と試験期間' },
+  // 2026-12-15 代表「分けて良い」: 第15章を2回に分けた（2/16 分ける・過学習、2/23 正解率・混同行列）。道具は 3/2、Kaggle は 3/9 から
   {
     kind: 'meet',
     no: '16',
     date: '2027-02-16',
-    title: '訓練データとテストデータ・過学習 ／ 正解率・混同行列',
-    goal: '学習と評価の流れを自分のコードで説明できる',
-    big: true,
+    title: '訓練データとテストデータ ／ 過学習',
+    goal: '',
     online: true,
-    before: { lessons: ['python-15-split-idea', 'python-15-overfit-idea', 'python-15-accuracy-idea', 'python-15-confusion-idea'] },
-    teach: { label: '予習の答え合わせ（5分）と、訓練データとテストデータ・過学習', lessons: ['python-15-split', 'python-15-overfit'] },
-    together: [{ lesson: 'python-15-accuracy' }, { lesson: 'python-15-confusion' }],
-    after: { lessons: ['python-15-split', 'python-15-overfit', 'python-15-accuracy', 'python-15-confusion'] },
+    before: { lessons: ['python-15-split-idea', 'python-15-overfit-idea'] },
+    teach: { label: '予習の答え合わせ（5分）と、訓練データとテストデータ', lessons: ['python-15-split'] },
+    together: [{ lesson: 'python-15-overfit' }],
+    after: { lessons: ['python-15-split', 'python-15-overfit'] },
   },
   {
     kind: 'meet',
     no: '17',
     date: '2027-02-23',
+    title: '正解率 ／ 混同行列',
+    goal: '学習と評価の流れを自分のコードで説明できる',
+    big: true,
+    online: true,
+    before: { lessons: ['python-15-accuracy-idea', 'python-15-confusion-idea'] },
+    teach: { label: '予習の答え合わせ（5分）と、正解率', lessons: ['python-15-accuracy'] },
+    together: [{ lesson: 'python-15-confusion' }],
+    after: { lessons: ['python-15-accuracy', 'python-15-confusion'] },
+  },
+  {
+    kind: 'meet',
+    no: '18',
+    date: '2027-03-02',
     title: '自分で作ったものを道具で: pandas ／ scikit-learn',
     goal: '',
     online: true,
@@ -288,11 +301,11 @@ export const PLAN: PlanRow[] = [
   },
   {
     kind: 'meet',
-    no: '18〜22',
-    date: '2027-03-02',
+    no: '19〜22',
+    date: '2027-03-09',
     until: '2027-03-30',
     title: 'Kaggle に提出（まず1回提出 → ②③）・練習のコンペ・発表の資料づくり',
-    goal: '3/2 に全員が1回提出し、月末までに全員が自分の名前で提出する・報告の材料をまとめる',
+    goal: '3/9 に全員が1回提出し、月末までに全員が自分の名前で提出する・報告の材料をまとめる',
     big: true,
     online: true,
   },
@@ -374,7 +387,9 @@ export const HOMEWORK: HomeworkRow[] = [
   { by: '2027-01-12', label: '13.8 重回帰 の問題・13.9・14.1（予習）', practice: [], lessons: ['python-13-multi', 'python-13-standardize-idea', 'python-14-label-idea'] },
   { by: '2027-01-19', label: '13.10 標準化・14.2 ラベル の問題・14.3・14.5（予習）', practice: [], lessons: ['python-13-standardize', 'python-14-label', 'python-14-sigmoid-idea', 'python-14-entropy-idea'] },
   { by: '2027-01-26', label: '14.4 シグモイド関数・14.6 交差エントロピー の問題・14.7（予習）', practice: [], lessons: ['python-14-sigmoid', 'python-14-entropy', 'python-14-logistic-idea'] },
-  { by: '2027-02-16', label: '14.8 ロジスティック回帰 の問題・15.1・15.3・15.5・15.7（予習）', practice: [], lessons: ['python-14-logistic', 'python-15-split-idea', 'python-15-overfit-idea', 'python-15-accuracy-idea', 'python-15-confusion-idea'] },
+  { by: '2027-02-16', label: '14.8 ロジスティック回帰 の問題・15.1・15.3（予習）', practice: [], lessons: ['python-14-logistic', 'python-15-split-idea', 'python-15-overfit-idea'] },
+  { by: '2027-02-23', label: '15.2 訓練データとテストデータ・15.4 過学習 の問題・15.5・15.7（予習）', practice: [], lessons: ['python-15-split', 'python-15-overfit', 'python-15-accuracy-idea', 'python-15-confusion-idea'] },
+  { by: '2027-03-02', label: '15.6 正解率・15.8 混同行列 の問題', practice: [], lessons: ['python-15-accuracy', 'python-15-confusion'] },
 ];
 
 /** ページ上の1段落の説明（第21.2節）。 */
@@ -383,7 +398,7 @@ export const PLAN_INTRO = '毎週火曜・70分。前半はその場で手を動
 /** 目標の枠（第21.2節）。 */
 export const PLAN_GOAL = {
   headline: '機械学習を自分で作って説明でき、3月に全員が自分の名前で Kaggle に提出する',
-  body: '11月〜1月に、機械学習の芯（モデル・損失・勾配降下法・線形回帰・分類・評価）を自分で作る。2月に Titanic で全員が1回提出し、3月を本番にする。',
+  body: '11月〜1月に、機械学習の芯（モデル・損失・勾配降下法・線形回帰・分類・評価）を自分で作る。3月はじめに道具（pandas・scikit-learn）を覚え、Titanic で全員が1回提出してから本番に進む。',
 };
 
 const WEEKDAY_KANJI = ['日', '月', '火', '水', '木', '金', '土'];
