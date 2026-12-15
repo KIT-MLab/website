@@ -480,11 +480,14 @@ export function chainRuleSvg(props) {
     };
     s += head.at(4, y + 26);
     const coefs = [...steps.map((d) => d.coef), b.coef];
+    /* 整理しても掛け算のまま（2e × x1 など）なら、同じ式を2回書かない */
+    const same = b.product === coefs.join(' × ');
     if (branches.length === 1) {
       put([...symbols, partial(inner.v, b.v)], null);
-      put(coefs, b.product);
+      put(coefs, same ? null : b.product);
       if (withNumbers) put([...steps.map((d) => d.example), b.example], b.productExample);
-    } else put(coefs, b.product, b.productExample);
+    } else if (same) put(coefs, b.productExample ?? null);
+    else put(coefs, b.product, b.productExample);
   }
   checkPaletteUsed(where, colors);
   const label = branches
