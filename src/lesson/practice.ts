@@ -3,7 +3,7 @@
  *
  * 問題そのもの（★の段・札の名前・判定）は build:tests が src/generated/lesson-data.json の
  * `practice` に書き出す（scripts/build-tests.mjs）。話題の見出しや教材の節は content collection
- * `practice` の frontmatter が持つ。一覧・話題のページ・今週のページの3か所がここを読む。
+ * `practice` の frontmatter が持つ。一覧・話題のページ・学習のトップの3か所がここを読む。
  */
 
 export type PracticeProblem = { id: string; level: number; name: string };

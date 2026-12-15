@@ -151,6 +151,9 @@ const nextChapterOpen =
 /* 戻る先。メンバーだけの章はプロジェクトの教材に並んでいるので、そちらへ戻す */
 const backHref = membersOnly ? '/learn/project/' : '/learn/';
 const backLabel = membersOnly ? 'プロジェクトの教材へ' : '学習の一覧へ';
+/* 節の末尾に、メンバーにだけ「学習のトップ（今週）へ」を足す（第25.4節）。前後の節の帯がもう学習の一覧（同じ /learn/）へ
+   戻している節では、同じ行き先が2つ並ぶので足さない */
+const showTopLink = member && (membersOnly || next !== null || nextChapterOpen);
 
 /* 第0章は課題を1問ずつ出す（20-platform.md 第11.7節）。
    目印を1つ置くだけで、本文の書き方は変えない。第1章以降は属性が付かないので
@@ -281,6 +284,11 @@ const notes = isStaff && entry && config ? await notesForLesson(config.db, entry
               <a href={backHref}>{backLabel} →</a>
             )}
           </nav>
+          {showTopLink && (
+            <p class="lesson-home">
+              <a href="/learn/">学習のトップ（今週）へ →</a>
+            </p>
+          )}
         </article>
       </div>
     )
@@ -485,6 +493,23 @@ const notes = isStaff && entry && config ? await notesForLesson(config.db, entry
     .lesson-notice a {
       color: var(--l-ai);
       margin-left: 4px;
+    }
+
+    /* 節の末尾の「学習のトップ（今週）へ」（第25.4節） */
+    .lesson-home {
+      margin: 20px 0 0;
+      font-family: var(--font-body);
+      font-size: 14px;
+      text-align: right;
+    }
+
+    .lesson-home a {
+      color: var(--l-ink-2);
+      text-underline-offset: 3px;
+    }
+
+    .lesson-home a:hover {
+      color: var(--l-shu);
     }
 
     /* 運営だけに見えている準備中の章（20.4節の今週の演習の帯と同じ考え方） */

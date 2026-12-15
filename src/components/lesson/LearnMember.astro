@@ -1,0 +1,704 @@
+---
+/**
+ * 学習のトップ（`/learn/`）の、メンバーに見せる中身（20-platform.md 第25.4節。試作の案A-1「1枚のカード」）。
+ *
+ * 上から: 今回の回のカード（予習・集まり・課題の3行。‹ › で前後の回へ送る）→ 教材を探す（リンクと、畳んだ教材の一覧）。
+ * 予定と課題は src/lesson/plan.ts の PLAN と HOMEWORK。
+ *
+ * **メンバーにだけ描く。**判じるのはページ（src/pages/learn/index.astro）。
+ * 進み具合は手元の進度にしか無いので、まだ何も解いていない姿で出し、下の script が塗り直す（第17.1節と同じ考え方）。
+ */
+import { getCollection } from 'astro:content';
+import LearnList from './LearnList.astro';
+import { lessonHref } from '../../lesson/chapters';
+import { practiceHref, practiceProblems } from '../../lesson/practice';
+import { PLAN, entranceDateLabel, homeworkFor, meetingHalves, shortDateLabel, weekColumns, type HomeworkRow, type PlanMeetRow } from '../../lesson/plan';
+import { lessonIsPublic, type PublishView } from '../../server/lessons-publish';
+import { sectionLabel } from '../../../scripts/section-refs.mjs';
+import generated from '../../generated/lesson-data.json';
+
+interface Props {
+  /** 日本時間の今日（'YYYY-MM-DD'） */
+  today: string;
+  published: PublishView;
+  /** 公開した今週の演習（weekly の id） */
+  openWeekly: Set<string>;
+  /** 運営として見ているか。準備中のものもリンクにする（第20.1節） */
+  isStaff: boolean;
+}
+const { today, published, openWeekly, isStaff } = Astro.props;
+
+const lessons = (await getCollection('lessons')).sort((a, b) => a.id.localeCompare(b.id));
+const practiceTopics = await getCollection('practice');
+const weeklySets = await getCollection('weekly');
+const genLessons = (generated as { lessons: Record<string, { exerciseIds?: string[] }> }).lessons;
+
+/** 行き先。見られないものは href を null にし、note の札を添える（第20.1節・第19.4節） */
+type Link = { label: string; href: string | null; note?: string; external?: boolean };
+/** 課題・予習の問題。見られない章の問題は href が null */
+type Problem = { id: string; href: string | null };
+
+function lessonLink(id: string, label?: string): Link & { exIds: string[] } {
+  const l = lessons.find((x) => x.data.id === id);
+  if (!l) return { label: label ?? id, href: null, exIds: [] };
+  const siblings = lessons.filter((x) => x.data.chapter === l.data.chapter);
+  const text = label ?? `${sectionLabel(l.data.chapter, siblings.indexOf(l))} ${l.data.title}`;
+  const exIds = genLessons[id]?.exerciseIds ?? [];
+  const open = isStaff || lessonIsPublic(published, l.data.chapter, id);
+  return open ? { label: text, href: lessonHref(l.id), exIds } : { label: text, href: null, note: '準備中', exIds };
+}
+
+function weeklyLink(id: string, label?: string): Link {
+  const w = weeklySets.find((x) => x.data.id === id);
+  if (!w) return { label: label ?? id, href: null };
+  const text = label ?? `今週の演習 ${shortDateLabel(w.data.date)}（${w.data.title}）`;
+  return isStaff || openWeekly.has(id)
+    ? { label: text, href: `/learn/weekly/${encodeURIComponent(id)}/` }
+    : { label: text, href: null, note: 'まだ公開していません' };
+}
+
+const chapterOpen = (chapter: string) => isStaff || published.chapters.has(chapter);
+
+/** 課題の問題。練習問題集の範囲（画面の順）→ 節の問題 */
+function homeworkProblems(hw: HomeworkRow): Problem[] {
+  const practice = hw.practice.flatMap((pr) =>
+    practiceTopics
+      .filter((t) => t.data.chapter === pr.chapter && (!pr.topics || pr.topics.includes(t.data.topic)))
+      .sort((a, b) => a.data.order - b.data.order)
+      .flatMap((t) =>
+        practiceProblems(generated, t.data.id)
+          .filter((q) => pr.levels.includes(q.level as 1 | 2 | 3))
+          .map((q) => ({ id: q.id, href: chapterOpen(pr.chapter) ? `${practiceHref(pr.chapter, t.data.topic)}#${q.id}` : null })),
+      ),
+  );
+  const inLessons = (hw.lessons ?? []).flatMap((id) => {
+    const l = lessonLink(id);
+    return l.exIds.map((ex) => ({ id: ex, href: l.href ? `${l.href}#${ex}` : null }));
+  });
+  return [...practice, ...inLessons];
+}
+
+function viewOf(row: PlanMeetRow) {
+  const before = (row.before?.lessons ?? []).map((id) => ({ ...lessonLink(id), id }));
+  const halves = meetingHalves(row);
+  const teach = halves.teach.map((id): Link => lessonLink(id));
+  // 後半の1行。リンクにするもの（link）か、言葉だけ（text）
+  const together = halves.together.map((t): { link?: Link; text?: string } => {
+    if (t.lesson) return t.again ? { text: t.label ?? lessonLink(t.lesson).label } : { link: lessonLink(t.lesson, t.label) };
+    if (t.weekly) return { link: weeklyLink(t.weekly, t.label) };
+    if (t.url) return { link: { label: t.label ?? t.url, href: t.url, external: true } };
+    return { text: t.label ?? '' };
+  });
+  const hwRow = homeworkFor(PLAN, row, today);
+  const problems = hwRow ? homeworkProblems(hwRow) : [];
+  const extraChapter = hwRow?.extra?.practice[0]?.chapter;
+  return {
+    before,
+    teachLabel: halves.teachLabel,
+    teach,
+    together,
+    meetFirst: [...teach, ...together.flatMap((t) => (t.link ? [t.link] : []))].find((l) => l.href) ?? null,
+    hw: hwRow && {
+      label: hwRow.label,
+      by: shortDateLabel(hwRow.by),
+      problems,
+      locked: problems.some((q) => q.href === null),
+      extra: hwRow.extra && extraChapter && chapterOpen(extraChapter) ? { label: hwRow.extra.label, href: `/learn/practice/#${extraChapter}` } : null,
+    },
+    weekly: (row.after?.weekly ?? []).map((id) => weeklyLink(id)),
+  };
+}
+
+const week = weekColumns(PLAN, today);
+const cards = week.all.map((c) => ({ ...c, isNow: c.row === week.now, view: viewOf(c.row) }));
+---
+
+<div class="lt" data-learn-member>
+  <div class="lt-slide" data-start={week.at}>
+    <button type="button" class="lt-slide__btn" data-step="-1" aria-label="前の回へ">‹</button>
+    <div class="lt-slide__view">
+      {
+        cards.map(({ row, tag, isNow, view: v }, i) => (
+          <section class={isNow ? 'lt-card is-now' : 'lt-card'} hidden={i !== week.at}>
+            <h2 class="lt-card__h">
+              {entranceDateLabel(row)}
+              {tag !== '' && <span class={isNow ? 'lt-tag lt-tag--now' : 'lt-tag'}>{tag}</span>}
+              {row.online && <span class="lt-tag">オンライン</span>}
+            </h2>
+            <p class="lt-card__no">
+              第{row.no}回{row.goal !== '' && <span class={row.big ? 'lt-goal lt-goal--big' : 'lt-goal'}>{row.goal}</span>}
+            </p>
+            <div class="lt-rows">
+              <div class="lt-row" data-prep={v.before.length > 0 ? JSON.stringify(v.before.map((b) => ({ id: b.id, href: b.href, exIds: b.exIds }))) : undefined}>
+                <p class="lt-row__k">予習</p>
+                <div class="lt-row__body">
+                  {v.before.length === 0 ? (
+                    <p class="lt-none">この回の予習はありません</p>
+                  ) : (
+                    <>
+                      <ul class="lt-links">
+                        {v.before.map((l) => (
+                          <li>
+                            {l.href ? <a href={l.href}>{l.label}</a> : <span class="lt-off">{l.label}</span>}
+                            {l.note && <span class="lt-tag">{l.note}</span>}
+                          </li>
+                        ))}
+                      </ul>
+                      <p class="lt-due">{shortDateLabel(row.date)} の集まりまで</p>
+                    </>
+                  )}
+                </div>
+                <p class="lt-row__st">{v.before.length > 0 && <span class="lt-st" data-prep-st>未</span>}</p>
+                <p class="lt-row__go">
+                  {v.before.length > 0 && (
+                    <a class="site-btn site-btn--small" data-next href={v.before.find((b) => b.href)?.href} hidden={!v.before.some((b) => b.href)}>
+                      予習する →
+                    </a>
+                  )}
+                </p>
+              </div>
+
+              <div class="lt-row">
+                <p class="lt-row__k">集まり</p>
+                <div class="lt-row__body">
+                  <div class="lt-halves">
+                    {(v.teachLabel !== '' || v.teach.length > 0) && (
+                      <>
+                        <span class="lt-half">前半</span>
+                        <div>
+                          {v.teachLabel !== '' && <p>{v.teachLabel}</p>}
+                          {v.teach.length > 0 && (
+                            <ul class="lt-links">
+                              {v.teach.map((l) => (
+                                <li>
+                                  {l.href ? <a href={l.href}>{l.label}</a> : <span class="lt-off">{l.label}</span>}
+                                  {l.note && <span class="lt-tag">{l.note}</span>}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      </>
+                    )}
+                    {v.together.length > 0 && (
+                      <>
+                        <span class="lt-half">後半</span>
+                        <ul class="lt-links">
+                          {v.together.map(({ link: l, text }) => (
+                            <li>
+                              {l ? (
+                                <>
+                                  {l.href ? (
+                                    <a href={l.href} {...(l.external ? { target: '_blank', rel: 'noopener' } : {})}>
+                                      {l.label}
+                                    </a>
+                                  ) : (
+                                    <span class="lt-off">{l.label}</span>
+                                  )}
+                                  {l.note && <span class="lt-tag">{l.note}</span>}
+                                </>
+                              ) : (
+                                text
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    )}
+                  </div>
+                </div>
+                <p class="lt-row__st">{row.date === today && <span class="lt-st is-now">今日</span>}</p>
+                <p class="lt-row__go">
+                  {v.meetFirst?.href && (
+                    <a class="lt-go" href={v.meetFirst.href}>
+                      教材を開く →
+                    </a>
+                  )}
+                </p>
+              </div>
+
+              <div class="lt-row" data-hw={v.hw && v.hw.problems.length > 0 ? JSON.stringify(v.hw.problems) : undefined}>
+                <p class="lt-row__k">課題</p>
+                <div class="lt-row__body">
+                  {v.hw && (
+                    <>
+                      <p>
+                        {v.hw.label}
+                        {v.hw.locked && <span class="lt-tag">準備中</span>}
+                      </p>
+                      <p class="lt-due">
+                        {v.hw.by} の集まりまで
+                        {v.hw.extra && (
+                          <>
+                            ・余裕があれば <a href={v.hw.extra.href}>{v.hw.extra.label}</a>
+                          </>
+                        )}
+                      </p>
+                    </>
+                  )}
+                  {v.weekly.length > 0 && (
+                    <ul class="lt-links">
+                      {v.weekly.map((l) => (
+                        <li>
+                          {l.href ? <a href={l.href}>{l.label}</a> : <span class="lt-off">{l.label}</span>}
+                          {l.note && <span class="lt-tag">{l.note}</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {!v.hw && v.weekly.length === 0 && <p class="lt-none">この回の課題はありません</p>}
+                </div>
+                <p class="lt-row__st">
+                  {v.hw && v.hw.problems.length > 0 && (
+                    <>
+                      <span class="lt-meter" data-hw-meter>
+                        <span class="lt-meter__rest" data-hw-rest>あと {v.hw.problems.length}問</span>
+                        <span class="lt-meter__track">
+                          <span class="lt-meter__fill" data-hw-fill style="width:0%" />
+                        </span>
+                        <span class="lt-meter__cnt" data-hw-cnt>0/{v.hw.problems.length}</span>
+                      </span>
+                      <span class="lt-st is-done" data-hw-done hidden>全部解きました</span>
+                    </>
+                  )}
+                </p>
+                <p class="lt-row__go">
+                  {v.hw && v.hw.problems.length > 0 && (
+                    <a class="site-btn site-btn--small" data-next href={v.hw.problems.find((q) => q.href)?.href} hidden={!v.hw.problems.some((q) => q.href)}>
+                      次の1問を解く →
+                    </a>
+                  )}
+                </p>
+              </div>
+            </div>
+          </section>
+        ))
+      }
+    </div>
+    <button type="button" class="lt-slide__btn" data-step="1" aria-label="次の回へ">›</button>
+    <p class="lt-slide__home" hidden>
+      <button type="button" data-home>今回へ戻る</button>
+    </p>
+  </div>
+
+  <section class="lt-find">
+    <h2 class="lt-sec">教材を探す</h2>
+    <p class="lt-find__links">
+      <a href="/learn/practice/">練習問題集 →</a>
+      <a href="/learn/glossary/">用語集 →</a>
+      <a href="/learn/project/">プロジェクトの教材 →</a>
+      <a href="/learn/sandbox/">実験ページ →</a>
+      <a href="/learn/plan/">予定をすべて見る →</a>
+    </p>
+    <details class="lt-list">
+      <summary class="lt-list__head">
+        <span class="lt-list__tw" aria-hidden="true">▶</span>
+        <span class="lt-list__name">教材の一覧</span>
+      </summary>
+      <div class="lt-list__body">
+        <LearnList />
+      </div>
+    </details>
+  </section>
+</div>
+
+<script>
+  import { getProgressStore } from '../../lesson/store/progress';
+
+  type Problem = { id: string; href: string | null };
+  type Prep = { id: string; href: string | null; exIds: string[] };
+
+  /** 予習の済・未と、課題の残りを手元の進度で塗る。ログインしていればサーバの進度と合わせたもの（第6.1節） */
+  async function paint(): Promise<void> {
+    const store = getProgressStore();
+    const isPassed = async (id: string) => (await store.exerciseResult(id)).passed;
+
+    /** 主な操作の行き先。残りのうち、見られる最初のもの。無ければボタンごと隠す */
+    const setNext = (row: HTMLElement, left: { href: string | null }[]) => {
+      const go = row.querySelector<HTMLAnchorElement>('[data-next]')!;
+      const href = left.find((x) => x.href)?.href;
+      if (href) go.href = href;
+      go.hidden = !href;
+    };
+
+    for (const row of document.querySelectorAll<HTMLElement>('.lt [data-prep]')) {
+      const preps = JSON.parse(row.dataset.prep!) as Prep[];
+      const states = await store.lessonStates(preps.map((p) => p.id));
+      // その節の問題を全部通したら済。問題の無い節は、最後まで読んだ印（節の状態）で見る
+      const done = await Promise.all(
+        preps.map(async (p) => (p.exIds.length > 0 ? (await Promise.all(p.exIds.map(isPassed))).every(Boolean) : states[p.id] === 'done')),
+      );
+      const left = preps.filter((_, i) => !done[i]);
+      const st = row.querySelector<HTMLElement>('[data-prep-st]')!;
+      st.textContent = left.length === 0 ? '済' : '未';
+      st.classList.toggle('is-done', left.length === 0);
+      setNext(row, left);
+    }
+
+    for (const row of document.querySelectorAll<HTMLElement>('.lt [data-hw]')) {
+      const problems = JSON.parse(row.dataset.hw!) as Problem[];
+      const passed = await Promise.all(problems.map((q) => isPassed(q.id)));
+      const left = problems.filter((_, i) => !passed[i]);
+      const done = problems.length - left.length;
+      row.querySelector('[data-hw-rest]')!.textContent = `あと ${left.length}問`;
+      row.querySelector<HTMLElement>('[data-hw-fill]')!.style.width = `${Math.round((done / problems.length) * 100)}%`;
+      row.querySelector('[data-hw-cnt]')!.textContent = `${done}/${problems.length}`;
+      row.querySelector<HTMLElement>('[data-hw-meter]')!.hidden = left.length === 0;
+      row.querySelector<HTMLElement>('[data-hw-done]')!.hidden = left.length > 0;
+      setNext(row, left);
+    }
+  }
+
+  void paint();
+  // 手元の進度がサーバの進度と合わさったとき（account.ts の pull）と、解いて「戻る」で戻ってきたとき
+  window.addEventListener('kit:account', () => void paint());
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) void paint();
+  });
+
+  /* 回を ‹ › で1回ずつ送る */
+  const slide = document.querySelector<HTMLElement>('.lt-slide')!;
+  const items = [...slide.querySelectorAll<HTMLElement>('.lt-card')];
+  const home = Number(slide.dataset.start);
+  const prev = slide.querySelector<HTMLButtonElement>('[data-step="-1"]')!;
+  const next = slide.querySelector<HTMLButtonElement>('[data-step="1"]')!;
+  const back = slide.querySelector<HTMLElement>('.lt-slide__home')!;
+  let at = home;
+  const show = () => {
+    items.forEach((c, i) => (c.hidden = i !== at));
+    prev.disabled = at === 0;
+    next.disabled = at === items.length - 1;
+    back.hidden = at === home;
+  };
+  prev.addEventListener('click', () => ((at = Math.max(0, at - 1)), show()));
+  next.addEventListener('click', () => ((at = Math.min(items.length - 1, at + 1)), show()));
+  back.querySelector('button')!.addEventListener('click', () => ((at = home), show()));
+  show();
+</script>
+
+<style>
+  /* 地と幅は member.css と同じ値。member.css は読むだけでページ全体（ゲストの一覧も）に効いてしまうので、
+     このカードがあるときだけに絞ってここに書く */
+  :global(html body:has(.lt)) {
+    background: var(--l-paper);
+  }
+  :global(main.wrap:has(.lt)) {
+    max-width: 1040px;
+  }
+  .lt {
+    margin-top: 14px;
+    color: var(--l-ink);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.75;
+  }
+  .lt p {
+    margin: 0;
+  }
+  .lt [hidden] {
+    display: none;
+  }
+
+  /* --- 回を送る ‹ ›（2026-11-10 代表が選んだ「カードの左右の端」）。今回から離れたら「今回へ戻る」 --- */
+  .lt-slide {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) 28px;
+    gap: 6px;
+    align-items: start;
+  }
+  .lt-slide > * {
+    grid-row: 2;
+  }
+  .lt-slide__btn {
+    position: sticky;
+    top: 40vh;
+    margin-top: 40px;
+    width: 28px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--l-rule);
+    border-radius: 3px;
+    background: var(--l-card);
+    color: var(--l-ink-2);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .lt-slide__btn:hover:not(:disabled) {
+    color: var(--l-shu);
+    border-color: var(--l-shu);
+  }
+  .lt-slide__btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .lt-slide > .lt-slide__home {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    font-size: 13px;
+  }
+  .lt-slide__home button {
+    border: 0;
+    padding: 0;
+    background: none;
+    color: var(--l-ink-2);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font: inherit;
+    cursor: pointer;
+  }
+  .lt-slide__home button:hover {
+    color: var(--l-shu);
+  }
+
+  /* --- カード。今回の回は朱の枠 --- */
+  .lt-card {
+    background: var(--l-card);
+    border: 1px solid var(--l-rule);
+    padding: 12px 16px 6px;
+    min-width: 0;
+  }
+  .lt-card.is-now {
+    border: 2px solid var(--l-shu);
+    padding: 11px 15px 5px;
+  }
+  .lt-card__h {
+    margin: 0;
+    font-family: var(--font-head);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .lt .lt-card__no {
+    margin: 0 0 8px;
+    font-size: 12.5px;
+    color: var(--l-ink-2);
+  }
+  .lt-goal {
+    margin-left: 8px;
+  }
+  .lt-goal--big {
+    color: var(--l-ink);
+    font-weight: 700;
+  }
+  .lt-tag {
+    display: inline-block;
+    margin-left: 8px;
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 400;
+    border: 1px solid var(--l-rule);
+    border-radius: 3px;
+    padding: 0 5px;
+    color: var(--l-ink-2);
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+  .lt-tag--now {
+    color: var(--l-shu);
+    border-color: var(--l-shu);
+    font-weight: 700;
+  }
+
+  /* --- 予習・集まり・課題の3行。段の名前・中身・状態・操作の列をそろえる --- */
+  .lt-rows {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr) max-content max-content;
+    column-gap: 18px;
+  }
+  .lt-row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: baseline;
+    padding: 10px 0;
+    border-top: 1px solid var(--l-rule);
+  }
+  .lt-row__k {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--l-ink-2);
+  }
+  .lt-row__body {
+    min-width: 0;
+    font-size: 14px;
+  }
+  .lt-row__go {
+    justify-self: end;
+  }
+  .lt-row__go .site-btn:not(:hover) {
+    color: var(--l-ai);
+  }
+  .lt-go {
+    color: var(--l-ink);
+    font-size: 14px;
+    font-weight: 700;
+    text-underline-offset: 4px;
+    white-space: nowrap;
+  }
+  .lt-halves {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 4px 10px;
+  }
+  .lt-half,
+  .lt-none,
+  .lt-off {
+    color: var(--l-ink-2);
+  }
+  .lt-due {
+    font-size: 12.5px;
+    color: var(--l-ink-2);
+  }
+  .lt-links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lt-links a,
+  .lt-due a,
+  .lt-find__links a {
+    color: var(--l-ai);
+    text-underline-offset: 3px;
+  }
+  .lt-links a:hover,
+  .lt-due a:hover,
+  .lt-find__links a:hover,
+  .lt-go:hover {
+    color: var(--l-shu);
+  }
+  .lt-st {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--l-ink-2);
+    white-space: nowrap;
+  }
+  .lt-st.is-done {
+    color: var(--l-midori);
+  }
+  .lt-st.is-now {
+    color: var(--l-shu);
+  }
+  .lt-meter {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .lt-meter__rest {
+    font-weight: 700;
+  }
+  .lt-meter__track {
+    display: inline-block;
+    width: 90px;
+    height: 6px;
+    background: var(--l-lv2);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .lt-meter__fill {
+    display: block;
+    height: 100%;
+    background: var(--l-ink-2);
+    border-radius: 3px;
+  }
+  .lt-meter__cnt {
+    color: var(--l-ink-2);
+  }
+
+  /* --- 教材を探す --- */
+  .lt-find {
+    display: grid;
+    gap: 10px;
+    margin-top: 36px;
+  }
+  .lt-sec {
+    margin: 0;
+    border-left: 5px solid var(--color-accent);
+    padding-left: 10px;
+    font-family: var(--font-head);
+    font-size: 17px;
+    font-weight: 900;
+    line-height: 1.35;
+  }
+  .lt-find__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+    font-size: 14px;
+  }
+  .lt-find__links a {
+    white-space: nowrap;
+  }
+  .lt-list {
+    border-top: 1.5px solid var(--color-line);
+    border-bottom: 1.5px solid var(--color-line);
+  }
+  .lt-list__head {
+    display: grid;
+    grid-template-columns: 1.2em minmax(0, 1fr);
+    gap: 8px;
+    align-items: center;
+    padding: 8px 6px;
+    cursor: pointer;
+    list-style: none;
+  }
+  .lt-list__head::-webkit-details-marker {
+    display: none;
+  }
+  .lt-list__head:hover {
+    background: var(--l-lv1);
+  }
+  .lt-list__name {
+    font-family: var(--font-head);
+    font-weight: 900;
+    font-size: 17px;
+  }
+  .lt-list__tw {
+    font-size: 11px;
+    color: var(--l-ink-2);
+    transition: transform 160ms var(--ease-out);
+  }
+  .lt-list[open] > summary > .lt-list__tw {
+    transform: rotate(90deg);
+  }
+  .lt-list__body {
+    padding: 0 6px 10px 20px;
+  }
+
+  @media (max-width: 640px) {
+    /* 1行を「段の名前 → 中身 → 状態と操作」の3段に。状態と操作は同じ段に置き、入りきらないときは操作だけ折り返す */
+    .lt-rows {
+      display: block;
+    }
+    .lt-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      align-items: center;
+    }
+    .lt-row__k,
+    .lt-row__body {
+      flex-basis: 100%;
+    }
+    .lt .lt-row__go {
+      margin-left: auto;
+    }
+    .lt-card {
+      padding: 10px 12px 4px;
+    }
+    .lt-card.is-now {
+      padding: 9px 11px 3px;
+    }
+    .lt-meter__track {
+      width: 60px;
+    }
+    .lt-list__body {
+      padding: 0 0 10px 8px;
+    }
+  }
+</style>

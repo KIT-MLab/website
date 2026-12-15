@@ -12,7 +12,7 @@ import { fetchPublishStatus, type PublishStatus } from './publish-status';
 // @ts-expect-error 部の表は .mjs 側に1つだけ置く（scripts/parts.mjs。chapters.ts と同じ理由）
 import { PARTS } from '../../scripts/parts.mjs';
 
-/** 準備中の章の鍵の印（20-platform.md 第20.1節）。今週の演習の鍵（weekly-list.ts）と同じ絵 */
+/** 準備中の章の鍵の印（20-platform.md 第20.1節） */
 const LOCK_SVG =
   '<svg class="wk-lock" viewBox="0 0 16 16" aria-hidden="true" focusable="false">' +
   '<path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2" fill="none" stroke="currentColor" stroke-width="1.3"/>' +

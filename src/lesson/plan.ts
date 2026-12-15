@@ -3,7 +3,7 @@
  *
  * **予定はこのファイルに直書きする（第21.3節）。** 変わったら書き直して push する。
  * リポジトリは公開なので GitHub からは誰でも読めるが、画面はメンバーにしか出さない
- * （`/learn/plan/` と `GET /api/plan/next` の両方でメンバーかどうかを見る）。
+ * （`/learn/plan/` と、学習のトップ `/learn/` の今回の回のカードの両方でメンバーかどうかを見る）。
  *
  * 日付はすべて `'YYYY-MM-DD'` の文字列で持つ。集まりは火曜の予定であって、時刻を持つ
  * 「いつの瞬間か」ではないので、`meetings` テーブルのようにミリ秒（UTC）には変換しない。
@@ -12,7 +12,7 @@
 
 /**
  * 前半（教える。第25.2節）。`lessons` は節の frontmatter の id。`label` はまとめの短い言葉
- * （「numpy① 配列・平均・条件で取り出す」）。どちらか片方だけでもよい。
+ * （「numpy① 配列・平均・条件での取り出し」）。どちらか片方だけでもよい。
  */
 export type PlanTeach = { label?: string; lessons?: string[] };
 
@@ -45,10 +45,10 @@ export type PlanMeetRow = {
   /** オンラインの回（第21.2節「オンラインの札」） */
   online?: boolean;
   /*
-   * ここから下は今週のページ（`/learn/week/`。第25.4節・design/spec/54-week-pace.md）が読む。どれも省いてよい。
+   * ここから下は学習のトップ（`/learn/`。第25.4節）の回のカードが読む。どれも省いてよい。
    * `teach` と `together` を両方とも省いた行は、`title` を「／」で分けて前半・後半の言葉にする。
-   * `before` は「この回の前に（予習）」、`after` は「この回のあとに（復習）」の欄。
-   * 集まりで扱わない Python の復習は、ここではなく `SELF_REVIEW` に書く。
+   * `before` は「予習」の行。`after` のうちカードに出すのは `weekly` だけ（「課題」の行に添える）。
+   * 課題そのものは `HOMEWORK` から引く。
    */
   teach?: PlanTeach;
   together?: PlanTogether[];
@@ -82,9 +82,9 @@ export const PLAN: PlanRow[] = [
     kind: 'meet',
     no: '2',
     date: '2026-10-06',
-    title: 'numpy① 配列・平均・条件で取り出す ／ タイタニック2 ルールで予測する',
+    title: 'numpy① 配列・平均・条件での取り出し ／ タイタニック2 ルールで予測する',
     goal: '',
-    teach: { label: 'numpy① 配列・平均・条件で取り出す', lessons: ['python-07-array', 'python-07-agg', 'python-07-select'] },
+    teach: { label: 'numpy① 配列・平均・条件での取り出し', lessons: ['python-07-array', 'python-07-agg', 'python-07-select'] },
     together: [{ lesson: 'python-08q-rule' }],
     before: { lessons: ['python-07-array'] },
     after: {
@@ -93,6 +93,7 @@ export const PLAN: PlanRow[] = [
         { chapter: '07-array', topics: ['stats'], levels: [1, 2] },
         { chapter: '07-array', topics: ['select'], levels: [1, 2] },
       ],
+      weekly: ['weekly-2026-10-06'],
     },
   },
   // 2026-10-13 の組み直し（design/proposals/replan-2026-10-13.md、代表が方向を決めた）。前半は numpy・pandas・scikit-learn を
@@ -101,23 +102,24 @@ export const PLAN: PlanRow[] = [
     kind: 'meet',
     no: '3',
     date: '2026-10-13',
-    title: 'numpy① 配列・集計・条件で取り出す ／ 考え方: ルールと正解率（タイタニック2）',
+    title: 'numpy① 配列・集計・条件での取り出し ／ 考え方: ルールと正解率（タイタニック2）',
     goal: '',
-    teach: { label: 'numpy① 配列・集計・条件で取り出す', lessons: ['python-07-array', 'python-07-agg', 'python-07-select'] },
+    teach: { label: 'numpy① 配列・集計・条件での取り出し', lessons: ['python-07-array', 'python-07-agg', 'python-07-select'] },
     together: [{ label: '考え方: ルールと正解率（タイタニック2）', lesson: 'python-08q-rule' }],
     before: { lessons: ['python-07-array'] },
     after: {
       practice: [{ chapter: '07-array', levels: [1] }],
+      weekly: ['weekly-2026-10-13'],
     },
   },
   {
     kind: 'meet',
     no: '4',
     date: '2026-10-20',
-    title: 'numpy② スライス・2次元配列・軸 ／ 考え方: 学習とは数を選ぶこと（タイタニック3）',
+    title: 'numpy② スライス・2次元配列・軸 ／ 考え方: 学習とはモデルの中の数を選ぶこと（タイタニック3）',
     goal: '',
     teach: { label: 'numpy② スライス・2次元配列・軸', lessons: ['python-07-slice', 'python-07-shape', 'python-07-stats'] },
-    together: [{ label: '考え方: 学習とは数を選ぶこと（タイタニック3）', lesson: 'python-08q-learn' }],
+    together: [{ label: '考え方: 学習とはモデルの中の数を選ぶこと（タイタニック3）', lesson: 'python-08q-learn' }],
     before: { lessons: ['python-07-slice'] },
     after: {
       practice: [{ chapter: '07-array', levels: [1] }],
@@ -158,7 +160,7 @@ export const PLAN: PlanRow[] = [
     kind: 'meet',
     no: '7',
     date: '2026-11-17',
-    title: '損失 ／ 全探索でパラメータを選ぶ（学習は数を選ぶこと）',
+    title: '損失 ／ 全探索でパラメータを選ぶ（学習とはパラメータの値を選ぶこと）',
     goal: '',
     teach: { label: '損失', lessons: ['python-12-loss'] },
     together: [{ lesson: 'python-12-search' }],
@@ -181,7 +183,7 @@ export const PLAN: PlanRow[] = [
     no: '9',
     date: '2026-12-01',
     title: '学習率 ／ 直線を学習する（線形回帰）',
-    goal: '線形回帰を自分で書ける',
+    goal: '線形回帰のコードを自分で書ける',
     big: true,
     teach: { label: '学習率', lessons: ['python-13-rate'] },
     together: [{ lesson: 'python-13-linear' }],
@@ -211,8 +213,8 @@ export const PLAN: PlanRow[] = [
     title: '直線を学習する（線形回帰）',
     goal: '',
     before: { lessons: ['python-13-linear-idea'] },
-    teach: { label: '予習の答え合わせ（5分）と、誤差・勾配・1回の更新の部品', lessons: ['python-13-linear'] },
-    together: [{ lesson: 'python-13-linear', label: '部品を組み立てて学習する（ループ）' }],
+    teach: { label: '予習の答え合わせ（5分）と、誤差・勾配・1回の更新を計算するコード', lessons: ['python-13-linear'] },
+    together: [{ lesson: 'python-13-linear', label: '前半のコードをくり返して、直線を学習する（ループ）' }],
     after: { lessons: ['python-13-linear'] },
   },
   {
@@ -220,11 +222,11 @@ export const PLAN: PlanRow[] = [
     no: '12',
     date: '2026-12-22',
     title: '重回帰（行列で予測する）',
-    goal: '線形回帰を自分で書ける',
+    goal: '線形回帰のコードを自分で書ける',
     big: true,
     before: { lessons: ['python-13-multi-idea'] },
-    teach: { label: '予習の答え合わせ（5分）と、X の形・* と @・predict の部品', lessons: ['python-13-multi'] },
-    together: [{ lesson: 'python-13-multi', label: '勾配・1回の更新・組み立て' }],
+    teach: { label: '予習の答え合わせ（5分）と、X の形、* と @ の違い、predict 関数', lessons: ['python-13-multi'] },
+    together: [{ lesson: 'python-13-multi', label: '勾配と1回の更新をコードにし、それをくり返して学習する' }],
     after: { lessons: ['python-13-multi'] },
   },
   { kind: 'off', date: '2026-12-29', dateLabel: '12/29・1/5', title: '冬休み' },
@@ -255,11 +257,11 @@ export const PLAN: PlanRow[] = [
     no: '15',
     date: '2027-01-26',
     title: 'ロジスティック回帰',
-    goal: '分類を自分で書ける',
+    goal: '分類のコードを自分で書ける',
     big: true,
     before: { lessons: ['python-14-logistic-idea'] },
-    teach: { label: '予習の答え合わせ（5分）と、確率・損失・勾配・1回の更新の部品', lessons: ['python-14-logistic'] },
-    together: [{ lesson: 'python-14-logistic', label: '部品を組み立てて学習する（ループ）' }],
+    teach: { label: '予習の答え合わせ（5分）と、確率・損失・勾配・1回の更新を計算するコード', lessons: ['python-14-logistic'] },
+    together: [{ lesson: 'python-14-logistic', label: '前半のコードをくり返して、ロジスティック回帰を学習する（ループ）' }],
     after: { lessons: ['python-14-logistic'] },
   },
   { kind: 'off', date: '2027-02-02', dateLabel: '2/2・2/9', title: '試験の前の週と試験期間' },
@@ -293,7 +295,7 @@ export const PLAN: PlanRow[] = [
     kind: 'meet',
     no: '18',
     date: '2027-03-02',
-    title: '自分で作ったものを道具で: pandas ／ scikit-learn',
+    title: '自分で書いた計算をライブラリで行う: pandas ／ scikit-learn',
     goal: '',
     online: true,
     teach: { label: 'pandas', lessons: ['python-15q-read', 'python-15q-select', 'python-15q-missing', 'python-15q-encode'] },
@@ -304,101 +306,74 @@ export const PLAN: PlanRow[] = [
     no: '19〜22',
     date: '2027-03-09',
     until: '2027-03-30',
-    title: 'Kaggle に提出（まず1回提出 → ②③）・練習のコンペ・発表の資料づくり',
-    goal: '3/9 に全員が1回提出し、月末までに全員が自分の名前で提出する・報告の材料をまとめる',
+    title: 'Kaggle に提出（まず練習用のコンペの Titanic に1回、次に特徴量やモデルを変えて出し直す）・月例コンペ・発表の資料づくり',
+    goal: '3/9 に、全員が Titanic の予測を Kaggle に1回提出する。月末までに、全員が自分の名前で月例コンペに提出し、発表の資料をまとめる',
     big: true,
     online: true,
   },
 ];
 
 /**
- * 各自で進める Python の復習（design/spec/54-week-pace.md 第3.2節）。集まりでは扱わず、
- * 今週のページのいちばん上の帯に、目安の日と進み具合（練習問題集の★1・★2を通した割合）を出す。
- */
-export type SelfReviewRow = {
-  /** 帯に出す名前。「第3〜4章」 */
-  label: string;
-  /** 目安の日（'YYYY-MM-DD'。集まりの日） */
-  by: string;
-  /** 教材の章（章のディレクトリ名）。帯から、その章の最初の節と、練習問題集のその章へつなぐ */
-  chapters: string[];
-  /** 仕上げに解く今週の演習の回（weekly の id）。無くてよい */
-  weekly?: string;
-  /** 章の途中から読む行のとき、「教材」のリンクの行き先にする節（節の id）。無ければ章の最初の節 */
-  from?: string;
-  /** 進み具合に数える練習問題集の話題。無ければ章の話題ぜんぶ */
-  topics?: string[];
-};
-
-export const SELF_REVIEW: SelfReviewRow[] = [
-  { label: '第1〜2章', by: '2026-09-29', chapters: ['01-python', '02-numbers'], weekly: 'weekly-2026-09-29' },
-  { label: '第3〜4章', by: '2026-10-06', chapters: ['03-branch', '04-loop'], weekly: 'weekly-2026-10-06' },
-  // 第6章（エラーを読む）は目安に入れない。練習問題集も作らない（2026-10-03 代表の決定）
-  // 2026-10-13 の組み直しで、第5章の目安を家の課題（HOMEWORK）と同じ 10/20 にそろえた。第8章は集まりで扱うので帯から外した
-  { label: '第5章', by: '2026-10-20', chapters: ['05-function'], weekly: 'weekly-2026-10-13' },
-];
-
-/**
- * 今週の課題（2026-10-13 代表の決定。学習の一覧 /learn/ のいちばん上の帯、案A）。
- * 集まりで代表が出す「次の集まりまでにやる1つ」。メンバーにだけ、まだ解いていない問題の数と
- * 「次の1問を解く」を出す。帯に出すのは、`by` が今日より後の行のうち最も早い1行（集まりの日には次の週の行）。
+ * 家の課題（2026-10-13 代表の決定）。集まりで代表が出す「次の集まりまでにやる1つ」。
+ * 学習のトップ（`/learn/`）の回のカードの「課題」の行に、まだ解いていない問題の数と「次の1問を解く」を出す。
+ * どの回のカードに出すかは `homeworkFor`（集まりの前はその回が締め切りの行、当日からは次の集まりが締め切りの行）。
  * まずは練習問題集の★1だけを出す（代表「まずは星一の問題だけでも進めてもらう」）。
  */
 export type HomeworkRow = {
   /** 締め切り（次の集まりの日。'YYYY-MM-DD'） */
   by: string;
-  /** 帯の題。「第5章 練習問題 ★1」 */
+  /** 課題の題。「第5章 練習問題 ★1」 */
   label: string;
-  /** 練習問題集の範囲（今週のページの「復習」と同じ形） */
+  /** 練習問題集の範囲 */
   practice: PlanPractice[];
   /** 練習問題集の無い章（第12章以降）で、課題にする節（節の id）。その節の問題を全部出す（2026-10-27） */
   lessons?: string[];
-  /** 余裕がある人向けの範囲（★2・★3 など）。帯に「余裕があれば」として添える */
+  /** 余裕がある人向けの範囲（★2・★3 など）。「余裕があれば」として添える */
   extra?: { label: string; practice: PlanPractice[] };
 };
 
 export const HOMEWORK: HomeworkRow[] = [
   {
     by: '2026-10-20',
-    label: '第5章 関数 の練習問題 ★1',
+    label: '第5章（関数）の練習問題 ★1',
     practice: [{ chapter: '05-function', levels: [1] }],
     extra: { label: '★2・★3', practice: [{ chapter: '05-function', levels: [2, 3] }] },
   },
   {
     by: '2026-10-27',
-    label: '第7章 numpy の配列 の練習問題 ★1',
+    label: '第7章（numpy の配列）の練習問題 ★1',
     practice: [{ chapter: '07-array', levels: [1] }],
     extra: { label: '★2・★3', practice: [{ chapter: '07-array', levels: [2, 3] }] },
   },
   {
     by: '2026-11-10',
-    label: '第8章 numpy の2次元配列と形 の練習問題 ★1',
+    label: '第8章（numpy の2次元配列と形）の練習問題 ★1',
     practice: [{ chapter: '08-table', levels: [1] }],
     extra: { label: '★2・★3', practice: [{ chapter: '08-table', levels: [2, 3] }] },
   },
   // 11/10 から第12〜15章。練習問題集が無いので、その回で扱った節の問題を課題にする（plan の after.lessons と同じ）
-  { by: '2026-11-17', label: '12.1 予測を関数にする の問題', practice: [], lessons: ['python-12-model'] },
-  { by: '2026-11-24', label: '12.2 損失・12.3 全探索 の問題', practice: [], lessons: ['python-12-loss', 'python-12-search'] },
-  { by: '2026-12-01', label: '13.2 勾配降下法 の問題', practice: [], lessons: ['python-13-descent'] },
-  { by: '2026-12-08', label: '13.4 学習率・13.6 線形回帰 の問題', practice: [], lessons: ['python-13-rate', 'python-13-linear'] },
+  { by: '2026-11-17', label: '第12章1節（予測を関数にする）の問題', practice: [], lessons: ['python-12-model'] },
+  { by: '2026-11-24', label: '第12章2節（損失）・3節（全探索）の問題', practice: [], lessons: ['python-12-loss', 'python-12-search'] },
+  { by: '2026-12-01', label: '第13章2節（勾配降下法）の問題', practice: [], lessons: ['python-13-descent'] },
+  { by: '2026-12-08', label: '第13章4節（学習率）・6節（線形回帰）の問題', practice: [], lessons: ['python-13-rate', 'python-13-linear'] },
   // 2026-12-11: 次の回の予習（考え方の節）も課題に入れる
-  { by: '2026-12-15', label: '13.5 直線の a と b の勾配を手で求める（予習）', practice: [], lessons: ['python-13-linear-idea'] },
-  { by: '2026-12-22', label: '13.6 直線を学習する の問題・13.7（予習）', practice: [], lessons: ['python-13-linear', 'python-13-multi-idea'] },
-  { by: '2027-01-12', label: '13.8 重回帰 の問題・13.9・14.1（予習）', practice: [], lessons: ['python-13-multi', 'python-13-standardize-idea', 'python-14-label-idea'] },
-  { by: '2027-01-19', label: '13.10 標準化・14.2 ラベル の問題・14.3・14.5（予習）', practice: [], lessons: ['python-13-standardize', 'python-14-label', 'python-14-sigmoid-idea', 'python-14-entropy-idea'] },
-  { by: '2027-01-26', label: '14.4 シグモイド関数・14.6 交差エントロピー の問題・14.7（予習）', practice: [], lessons: ['python-14-sigmoid', 'python-14-entropy', 'python-14-logistic-idea'] },
-  { by: '2027-02-16', label: '14.8 ロジスティック回帰 の問題・15.1・15.3（予習）', practice: [], lessons: ['python-14-logistic', 'python-15-split-idea', 'python-15-overfit-idea'] },
-  { by: '2027-02-23', label: '15.2 訓練データとテストデータ・15.4 過学習 の問題・15.5・15.7（予習）', practice: [], lessons: ['python-15-split', 'python-15-overfit', 'python-15-accuracy-idea', 'python-15-confusion-idea'] },
-  { by: '2027-03-02', label: '15.6 正解率・15.8 混同行列 の問題', practice: [], lessons: ['python-15-accuracy', 'python-15-confusion'] },
+  { by: '2026-12-15', label: '予習（第13章5節）の問題', practice: [], lessons: ['python-13-linear-idea'] },
+  { by: '2026-12-22', label: '第13章6節（直線を学習する）の問題と、予習（第13章7節）の問題', practice: [], lessons: ['python-13-linear', 'python-13-multi-idea'] },
+  { by: '2027-01-12', label: '第13章8節（重回帰）の問題と、予習（第13章9節・第14章1節）の問題', practice: [], lessons: ['python-13-multi', 'python-13-standardize-idea', 'python-14-label-idea'] },
+  { by: '2027-01-19', label: '第13章10節（標準化）・第14章2節（ラベル）の問題と、予習（第14章3節・5節）の問題', practice: [], lessons: ['python-13-standardize', 'python-14-label', 'python-14-sigmoid-idea', 'python-14-entropy-idea'] },
+  { by: '2027-01-26', label: '第14章4節（シグモイド関数）・6節（交差エントロピー）の問題と、予習（第14章7節）の問題', practice: [], lessons: ['python-14-sigmoid', 'python-14-entropy', 'python-14-logistic-idea'] },
+  { by: '2027-02-16', label: '第14章8節（ロジスティック回帰）の問題と、予習（第15章1節・3節）の問題', practice: [], lessons: ['python-14-logistic', 'python-15-split-idea', 'python-15-overfit-idea'] },
+  { by: '2027-02-23', label: '第15章2節（訓練データとテストデータ）・4節（過学習）の問題と、予習（第15章5節・7節）の問題', practice: [], lessons: ['python-15-split', 'python-15-overfit', 'python-15-accuracy-idea', 'python-15-confusion-idea'] },
+  { by: '2027-03-02', label: '第15章6節（正解率）・8節（混同行列）の問題', practice: [], lessons: ['python-15-accuracy', 'python-15-confusion'] },
 ];
 
 /** ページ上の1段落の説明（第21.2節）。 */
-export const PLAN_INTRO = '毎週火曜・70分。前半はその場で手を動かして解き、後半の15分ほどで機械学習の考え方を話し合います（やることの「／」の左が前半、右が後半）。毎週の課題は、学習のページのいちばん上に出ます。';
+export const PLAN_INTRO = '集まりは毎週火曜の70分です。予習の答え合わせのあと、教材の問題をその場で解きます（表の「やること」は、「／」の左が前半、右が後半です）。毎週の課題は、学習のトップの、その回のカードに出ます。';
 
 /** 目標の枠（第21.2節）。 */
 export const PLAN_GOAL = {
-  headline: '機械学習を自分で作って説明でき、3月に全員が自分の名前で Kaggle に提出する',
-  body: '11月〜1月に、機械学習の芯（モデル・損失・勾配降下法・線形回帰・分類・評価）を自分で作る。3月はじめに道具（pandas・scikit-learn）を覚え、Titanic で全員が1回提出してから本番に進む。',
+  headline: '機械学習のモデルを自分で作って説明できるようになり、3月に全員が自分の名前で、予測を Kaggle に提出する',
+  body: '11月〜1月に、機械学習の基本（モデル・損失・勾配降下法・線形回帰・分類・評価）を、自分でコードに書く。3月はじめにライブラリ（pandas・scikit-learn）の使い方を覚え、全員が練習用のコンペ（Titanic）に1回提出してから、月例コンペに進む。',
 };
 
 const WEEKDAY_KANJI = ['日', '月', '火', '水', '木', '金', '土'];
@@ -429,7 +404,13 @@ export function tableDateLabel(row: PlanRow): string {
   return row.kind === 'meet' ? `${month}/${day} ${weekday}` : `${month}/${day}`;
 }
 
-/** 入口の行に出す形（`9/29（火）`。第21.1節）。まとめた行なら `tableDateLabel` と同じ「3/2〜3/30」。 */
+/** `9/29` の形。 */
+export function shortDateLabel(iso: string): string {
+  const { month, day } = monthDayWeekday(iso);
+  return `${month}/${day}`;
+}
+
+/** 回のカードの見出しに出す形（`9/29（火）`）。まとめた行なら `tableDateLabel` と同じ「3/2〜3/30」。 */
 export function entranceDateLabel(row: PlanMeetRow): string {
   const range = rangeDateLabel(row);
   if (range) return range;
@@ -458,41 +439,26 @@ export function nextMeeting(rows: PlanRow[], todayJst: string): PlanMeetRow | nu
 }
 
 /**
- * 今週のページの3列と、その下に畳む行（design/spec/54-week-pace.md 第4.1節）。
- * 列は「前回・今回・次回」。今回は `nextMeeting` と同じ規則。前回が無い（最初の回より前）ときは
- * 「今回・次回・その次」。`later` は3列より後ろの行（休みの行も、表の順のまま）。
- * 前回より前の回は出さない。全部の回が終わっていれば列も `later` も空。
+ * 学習のトップの回のカード（第25.4節）が ‹ › で送る全部の回と、最初に見せる回の位置 `at`。
+ * 今回は `nextMeeting` と同じ規則。札は今回とその前後の回にだけ付く。
+ * 全部の回が終わっていれば `now` は null で、最後の回を「前回」として最初に見せる。
  */
-export function weekColumns(
-  rows: PlanRow[],
-  todayJst: string,
-): { now: PlanMeetRow | null; columns: { row: PlanMeetRow; tag: string }[]; later: PlanRow[]; all: { row: PlanMeetRow; tag: string }[]; start: number } {
-  const now = nextMeeting(rows, todayJst);
-  if (!now) return { now: null, columns: [], later: [], all: [], start: 0 };
+export function weekColumns(rows: PlanRow[], todayJst: string): { now: PlanMeetRow | null; all: { row: PlanMeetRow; tag: string }[]; at: number } {
   const meets = rows.filter((r): r is PlanMeetRow => r.kind === 'meet');
-  const at = meets.indexOf(now);
-  const prev = at > 0 ? meets[at - 1] : null;
-  const shown = prev ? meets.slice(at - 1, at + 2) : meets.slice(at, at + 3);
-  const tags = prev ? ['前回', '今回', '次回'] : ['今回', '次回', 'その次'];
-  const columns = shown.map((row, i) => ({ row, tag: tags[i] }));
-  const later = rows.slice(rows.indexOf(shown[shown.length - 1]) + 1);
-  // ‹ › で送るための全部の回（2026-11-10）。札は最初に見せる3列にだけ付く
-  const start = meets.indexOf(shown[0]);
-  const all = meets.map((row, i) => ({ row, tag: i >= start && i < start + shown.length ? tags[i - start] : '' }));
-  return { now, columns, later, all, start };
+  const now = nextMeeting(rows, todayJst);
+  const nowAt = now ? meets.indexOf(now) : meets.length;
+  const tags: Record<number, string> = { [nowAt - 1]: '前回', [nowAt]: '今回', [nowAt + 1]: '次回' };
+  return { now, all: meets.map((row, i) => ({ row, tag: tags[i] ?? '' })), at: now ? nowAt : meets.length - 1 };
 }
 
 /**
- * 各自で進める復習の帯の印（design/spec/54-week-pace.md 第4.3節）。`nowDate` は今回の集まりの日
- * （全部の回が終わっていれば null）。目安の日が今回と同じ行が「今週はここ」、今回より前の行が
- * 「目安を過ぎた行」（100% でなければ「残っています」の札を出す候補）。
+ * その回のカードに出す課題。今日がその回の日より前なら、その集まりまでにやる課題（締め切りがその回の日の行）、
+ * 当日からは、次の集まりまでにやる課題（締め切りが次の集まりの日の行）。無ければ null。
+ * 集まりの翌日に「今回」が次の回へ移っても、いまやる課題が最初のカードに出る（2026-12-15）。
  */
-export function selfReviewMarks(nowDate: string | null): { row: SelfReviewRow; here: boolean; overdue: boolean }[] {
-  return SELF_REVIEW.map((row) => ({
-    row,
-    here: nowDate !== null && row.by === nowDate,
-    overdue: nowDate === null || row.by < nowDate,
-  }));
+export function homeworkFor(rows: PlanRow[], row: PlanMeetRow, todayJst: string): HomeworkRow | null {
+  const due = todayJst < row.date ? row : rows.slice(rows.indexOf(row) + 1).find((r) => r.kind === 'meet');
+  return due ? (HOMEWORK.find((h) => h.by === due.date) ?? null) : null;
 }
 
 /**
@@ -505,27 +471,22 @@ export function titleHalves(row: PlanMeetRow): { teach: string; together: string
   return { teach: row.title.slice(0, at).trim(), together: row.title.slice(at + 1).trim() };
 }
 
-/* --- 今週のページ（第25.4節）の1回ぶんの見た目の材料。src/pages/learn/week.astro が組み、
-   src/components/lesson/WeekMeeting.astro が描く --- */
-
-export type WeekLink = {
-  label: string;
-  /** null ならリンクにしない */
-  href: string | null;
-  /** リンクにしないときの札（「準備中」など）や、添える一言 */
-  note?: string;
-  /** 進み具合の棒を出すときの課題の id */
-  exIds?: string[];
-  /** 外のページ */
-  external?: boolean;
-};
-
-export type WeekView = {
-  /** この回の前に（予習） */
-  before: WeekLink[];
-  teachLabel: string;
-  teach: WeekLink[];
-  together: WeekLink[];
-  /** この回のあとに（復習）。練習問題集の話題ごとの行と、今週の演習 */
-  after: WeekLink[];
-};
+/**
+ * 集まりの前半・後半の中身。同じ節は1回だけリンクにするので、前に出た節を指す後半の行には
+ * `again` を付ける（言葉だけを出す）。
+ */
+export function meetingHalves(row: PlanMeetRow): { teachLabel: string; teach: string[]; together: (PlanTogether & { again?: boolean })[] } {
+  if (!row.teach && !row.together) {
+    const halves = titleHalves(row);
+    return { teachLabel: halves.teach, teach: [], together: halves.together === '' ? [] : [{ label: halves.together }] };
+  }
+  const teach = row.teach?.lessons ?? [];
+  const seen = new Set(teach);
+  const together = (row.together ?? []).map((t) => {
+    if (!t.lesson) return t;
+    const again = seen.has(t.lesson);
+    seen.add(t.lesson);
+    return again ? { ...t, again } : t;
+  });
+  return { teachLabel: row.teach?.label ?? '', teach, together };
+}

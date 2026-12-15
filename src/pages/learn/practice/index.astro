@@ -142,7 +142,7 @@ const LOCK_SVG =
   <script>
     import { paintPracticeProgress } from '../../../lesson/practice-progress';
 
-    // 今週のページの「練習」から #<章> で来たら、その章を開く
+    // 学習の一覧の「この章の練習問題」などから #<章> で来たら、その章を開く
     const hash = decodeURIComponent(location.hash.slice(1));
     const target = hash ? document.getElementById(hash) : null;
     if (target instanceof HTMLDetailsElement) target.open = true;

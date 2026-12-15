@@ -1,0 +1,29 @@
+---
+/**
+ * メンバーの学習のトップ（`/learn/`。20-platform.md 第25.4節）の確かめ用。開発のときだけ。
+ *
+ * 本物と同じ部品（LearnMember.astro）を、ログインせずに描く。`/dev/learn-member-check/?today=2026-12-16` のように
+ * 今日の日付を変えられる（省くと本当の今日）。教材と今週の演習は全部公開しているものとして描く。
+ * 進み具合は、開いているブラウザの手元の進度。**本番では 404 を返す**（import.meta.env.DEV は本番のビルドで false に置き換わる）。
+ */
+export const prerender = false;
+
+if (!import.meta.env.DEV) return new Response(null, { status: 404 });
+
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import LearnMember from '../../components/lesson/LearnMember.astro';
+import { jstFormValues } from '../../server/member';
+
+const asked = Astro.url.searchParams.get('today') ?? '';
+const today = /^\d{4}-\d{2}-\d{2}$/.test(asked) ? asked : jstFormValues(Date.now()).date;
+
+const lessons = await getCollection('lessons');
+const published = { chapters: new Set(lessons.map((l) => l.data.chapter)), sections: new Set(lessons.map((l) => l.data.id)) };
+const openWeekly = new Set((await getCollection('weekly')).map((w) => w.data.id));
+---
+
+<Base title="学習（確かめ用）">
+  <h1 class="page-title">学習</h1>
+  <LearnMember today={today} published={published} openWeekly={openWeekly} isStaff={false} />
+</Base>
