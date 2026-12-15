@@ -321,6 +321,8 @@ export function parseLesson(source, file) {
 
   const runs = [];
   const exercises = [];
+  /* 問題文の中に置いた説明の図。検査27 が描いてみる。問題文の文章（prompt）からは外す */
+  const exerciseFigures = [];
   const level0 = [];
   const experiments = [];
   const guesses = [];
@@ -343,7 +345,12 @@ export function parseLesson(source, file) {
     } else if (c.name === 'Exercise') {
       /* 組む問題の新しい形（第23.2節）では、prompt は「問題文」だけになる。
          入力・出力は input / output に分ける。古い形では prompt は中身そのまま */
-      const parts = splitProblemParts(c.children);
+      let problem = c.children;
+      for (const f of findComponents(problem).filter((f) => FIGURE_PARTS[f.name]).reverse()) {
+        exerciseFigures.push({ ...f, line: c.line + f.line });
+        problem = problem.slice(0, f.start) + problem.slice(f.end);
+      }
+      const parts = splitProblemParts(problem);
       exercises.push({
         section,
         line: c.line,
@@ -499,6 +506,7 @@ export function parseLesson(source, file) {
     components,
     runs,
     exercises,
+    exerciseFigures,
     level0,
     experiments,
     guesses,

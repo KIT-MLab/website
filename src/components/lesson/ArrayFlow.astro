@@ -1,0 +1,58 @@
+---
+/**
+ * <ArrayFlow> — 配列と、その計算（10-lesson-and-writing.md 第11.4節「説明の図の部品」）。
+ * 数を行と列に並べた箱を、演算の記号でつないで並べる。行と列の名前、形、塗ったマスで、どの数から何ができたかを見せる。
+ *
+ *   <ArrayFlow
+ *     params={['w']}
+ *     features={['X']}
+ *     lines={[
+ *       [
+ *         { name: 'X', values: [[1, 1, 0], [0, 0, 1]], rows: ['1通目', '2通目'], mark: { rows: [1] } },
+ *         '@',
+ *         { name: 'w', values: [3, 2, 1.5], vertical: true, mark: true },
+ *         '→',
+ *         { values: [5, 1.5], vertical: true, mark: { rows: [1] } },
+ *       ],
+ *     ]}
+ *   />
+ *
+ * ・lines は図の行の並び。1行に入らなければ検査27で落ちるので、途中で次の行に分ける
+ * ・文字列は演算の記号（'@' '×' '＋' '＝' '→'）。'→ .T' や '→ 2倍する' のように書くと、矢印の横に字が付く
+ * ・values は2次元（行の並び）・1次元・1つの数。1次元は横に並ぶ。vertical: true で縦に並ぶ。数の負号は部品が − に直す
+ *   小数点の後ろの 0 を見せたいときは '2.0' のように文字で渡す
+ * ・形（(2, 3) など）は部品が数えて下に出す。'…' で略した配列だけ、shape に略す前の形を書く
+ * ・mark は塗るマス。true で全部、{ rows: [1] } で1行目、{ cols: [1] } で1列目。1から数え、図に見えている行と列で数える
+ * ・name が params・features にあれば、箱の中の数も同じ色になる
+ *
+ * **座標は書かない。** 描き方と確かめは src/lesson/figure-parts.mjs（検査27）。
+ */
+import { arrayFlowSvg } from '../../lesson/figure-parts.mjs';
+
+type Cell = string | number;
+interface ArrayItem {
+  name?: string;
+  values: Cell | Cell[] | Cell[][];
+  vertical?: boolean;
+  /** 行の名前（箱の左）・列の名前（箱の上） */
+  rows?: string[];
+  cols?: string[];
+  /** '…' で略したときだけ書く */
+  shape?: string;
+  mark?: true | { rows?: number[]; cols?: number[] };
+}
+interface Props {
+  caption?: string;
+  lines: (string | ArrayItem)[][];
+  /** 図の下に小さく添える行 */
+  notes?: string[];
+  params?: string[];
+  features?: string[];
+}
+const props = Astro.props as Props;
+---
+
+<figure class="kit-fig kit-fp">
+  {props.caption && <p class="kit-fig__cap">{props.caption}</p>}
+  <div class="kit-fig__in kit-fp__in" set:html={arrayFlowSvg(props)} />
+</figure>

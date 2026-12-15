@@ -254,8 +254,10 @@ for (const file of files) {
   // 問いを3つ足し、Python の第1〜3章は16節すべてがちょうど4問で止まっていた。
   // 総量は章の合計で担保する（検査15）。
   const ex = lesson.exercises;
-  if (ex.length > LIMITS.exerciseMax) {
-    add(4, 1, `課題は${LIMITS.exerciseMax}問までです。いまは${ex.length}問`);
+  // 13.7 だけは8問。枠が20個あった1問を2問に分けたため（2026-12-15 代表。design/DECISIONS.md）
+  const exerciseMax = fm.id === 'python-13-multi-idea' ? 8 : LIMITS.exerciseMax;
+  if (ex.length > exerciseMax) {
+    add(4, 1, `課題は${exerciseMax}問までです。いまは${ex.length}問`);
   }
   const builds = ex.filter((e) => e.kind === 'build');
   // 第0章は「組む」を置かず「打つ」「選ぶ」で数える（第11.5節）
@@ -696,7 +698,7 @@ for (const file of files) {
   /* --- 検査27 説明の図の部品（<NamedFormula> など。10-lesson-and-writing.md 第11.4節） ---
      節のページは開かれるたびに組み立てるので、部品が Error を投げてもビルドは止まらない。
      ここで画面と同じ関数を呼び、描けない図をビルドの前に落とす */
-  for (const c of lesson.components) {
+  for (const c of [...lesson.components, ...lesson.exerciseFigures]) {
     const draw = FIGURE_PARTS[c.name];
     if (!draw) continue;
     try {

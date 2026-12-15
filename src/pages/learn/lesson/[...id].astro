@@ -31,6 +31,7 @@ import NamedFormula from '../../../components/lesson/NamedFormula.astro';
 import CalcFlow from '../../../components/lesson/CalcFlow.astro';
 import ChainRule from '../../../components/lesson/ChainRule.astro';
 import ArrowTable from '../../../components/lesson/ArrowTable.astro';
+import ArrayFlow from '../../../components/lesson/ArrayFlow.astro';
 import LineMove from '../../../components/lesson/LineMove.astro';
 import Facilitate from '../../../components/lesson/Facilitate.astro';
 import FacilitateHidden from '../../../components/lesson/FacilitateHidden.astro';
@@ -272,7 +273,7 @@ const notes = isStaff && entry && config ? await notesForLesson(config.db, entry
         )}
 
         <article class:list={['lesson-body', stepCount > 2 && 'lesson-body--steps']} style={stepCount > 2 ? `--steps: "／${stepCount}"` : undefined} data-exq={oneAtATime} data-send-now={membersOnly ? '' : undefined}>
-          <Content components={{ Run, Exercise, Input, Output, Level0, Keys, Figure, Secant, Descent, FitLine, Boundary, Overfit, NamedFormula, CalcFlow, ChainRule, ArrowTable, LineMove, Facilitate: FacilitateFor, Guess, RuleBoard, Slides: SlidesInBody, SectionSyntax, Compare,...(member && lockedSectionHrefs.size === 0 ? {} : { a: PlainMembersLink }) }} />
+          <Content components={{ Run, Exercise, Input, Output, Level0, Keys, Figure, Secant, Descent, FitLine, Boundary, Overfit, NamedFormula, CalcFlow, ChainRule, ArrowTable, ArrayFlow, LineMove, Facilitate: FacilitateFor, Guess, RuleBoard, Slides: SlidesInBody, SectionSyntax, Compare,...(member && lockedSectionHrefs.size === 0 ? {} : { a: PlainMembersLink }) }} />
 
           <nav class="lesson-nav" aria-label="節の移動">
             {prev ? <a href={lessonHref(prev.id)}>← 前の節へ　{prev.data.title}</a> : <span class="lesson-nav__spacer" />}

@@ -2052,7 +2052,7 @@
 .kit-p3__cell-shu { fill: var(--l-shu); }
 
 /* ============================================================
- * 説明の図の部品 <NamedFormula> <CalcFlow> <ChainRule> <ArrowTable> <LineMove>
+ * 説明の図の部品 <NamedFormula> <CalcFlow> <ChainRule> <ArrowTable> <ArrayFlow> <LineMove>
  * （10-lesson-and-writing.md 第11.4節。試作 linear-idea-proto.astro の案2）。
  * 枠と題は <Figure> と同じ。SVG の中の字の大きさと位置は src/lesson/figure-parts.mjs が決める。
  * 色は墨・朱（パラメータ）・藍（特徴量）だけ。
@@ -2083,6 +2083,7 @@
 .kit-fp__box { fill: var(--l-card); stroke: var(--l-strong); stroke-width: 1.2; }
 .kit-fp__box.strong { stroke-width: 2.4; }
 .kit-fp__rule { stroke: var(--l-rule); stroke-width: 1; }
+.kit-fp__cell { fill: var(--l-lv2); } /* <ArrayFlow> の塗ったマス */
 .kit-fp__line { stroke: var(--l-strong); stroke-width: 1.4; }
 .kit-fp__head { fill: var(--l-strong); }
 .kit-fp__mark { fill: none; stroke: var(--l-strong); stroke-width: 1.3; }
@@ -2111,7 +2112,8 @@
   letter-spacing: 0;
   color: var(--l-shu);
 }
-.lesson-body > .kit-fp { margin-bottom: 14px; }
+.lesson-body > .kit-fp,
+.kit-ex .kit-fp { margin-bottom: 14px; }
 
 /* ============================================================
  * 用語を検索する右の欄（20-platform.md 第18章。試作 案B）。

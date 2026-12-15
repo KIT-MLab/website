@@ -5,6 +5,7 @@
  *   CalcFlow      計算の流れ（箱と矢印）
  *   ChainRule     連鎖律の図
  *   ArrowTable    表と、列から値を指す矢印
+ *   ArrayFlow     配列と、その計算（行と列の箱を @ や → でつなぐ）
  *   LineMove      a か b を h 増やしたときの直線（ここにはデータの確かめだけ。描くのは LineMove.astro）
  *
  * **書き手に座標を書かせない。** 受け取るのは文字だけで、位置・字の大きさ・罫の段は、ここが数えて決める。
@@ -169,8 +170,13 @@ export function namedFormulaSvg(props) {
       `${where} の example は、空白で区切った数を formula とそろえてください（formula は${words.length}つ、example は${exWords.length}つ）。`,
     );
   }
-  const exLines = exWords?.map((w) => line(w, 16, [], { tone: 'ink2' })) ?? null;
-  const f = fit(where, formula, 21, exWords ? W - 48 : W - 12, colors, { bold: true, cols: exLines?.map((l) => l.w + 2) });
+  /* 長い式では、例の数の幅が効いて入らなくなる。そのときは例の数も小さくする */
+  const exLinesAt = (fs) => exWords?.map((w) => line(w, fs, [], { tone: 'ink2' })) ?? null;
+  const colsOf = (ex) => ex?.map((l) => l.w + 2);
+  const room = exWords ? W - 48 : W - 12;
+  const exFs = [16, 15, 14, 13].find((fs) => line(formula, FS_MIN, [], { cols: colsOf(exLinesAt(fs)) }).w <= room) ?? FS_MIN;
+  const exLines = exLinesAt(exFs);
+  const f = fit(where, formula, 21, room, colors, { bold: true, cols: colsOf(exLines) });
   const x0 = (W - f.w) / 2;
   const at = f.chars.map((c) => ({ x1: c.x1 + x0, x2: c.x2 + x0 }));
 
@@ -558,12 +564,15 @@ export function arrowTableSvg(props) {
     s += arrow(a.x, y + 5, a.x, y + 33, 'shu');
     spans.op.push([a.x - 1, a.x + 1]);
   }
+  /* op は矢印の右。右の端で入らない列が1つでもあれば、全部を左にそろえる */
+  const opW = (a) => line(a.op, 12.5, []).w;
+  const opLeft = items.some((a) => a.op !== undefined && a.x + 8 + opW(a) > W - 2) && items.every((a) => a.op === undefined || a.x - 8 - opW(a) >= 2);
   for (const a of items) {
     const to = line(text(where, a.to, `arrows[${a.i}] の to`), /^[−\d.]+$/.test(a.to) ? 20 : 15, [], { tone: 'shu', bold: true });
     s += put('to', to, a.x, y + 53, `arrows[${a.i}] の to`);
     if (a.op !== undefined) {
       const op = line(text(where, a.op, `arrows[${a.i}] の op`), 12.5, [], { tone: 'ink2' });
-      const right = a.x + 8 + op.w <= W - 2;
+      const right = !opLeft && a.x + 8 + op.w <= W - 2;
       s += put('op', op, right ? a.x + 8 + op.w / 2 : a.x - 8 - op.w / 2, y + 23, `arrows[${a.i}] の op`);
     }
     if (a.name !== undefined) {
@@ -580,6 +589,126 @@ export function arrowTableSvg(props) {
   checkPaletteUsed(where, colors);
   const label = `表。${[head, ...rows].map((r) => r.map((t) => t || '（空）').join('、')).join(' / ')}。${items.map((a) => `${a.col} から ${a.to}${a.name ? `（${a.name}）` : ''}`).join('、')}`;
   return svg(y + 8, s, label);
+}
+
+/* ============================================================
+ * ArrayFlow — 配列と、その計算
+ * ============================================================ */
+/**
+ * lines は図の行。1行の中に、配列・1つの数・演算の記号（文字列）を左から並べる。
+ * @typedef {string | number} Cell
+ * @typedef {{ name?: string; values: Cell | Cell[] | Cell[][]; vertical?: boolean; rows?: string[]; cols?: string[];
+ *   shape?: string; mark?: true | { rows?: number[]; cols?: number[] } }} ArrayItem
+ * @param {{ caption?: string; params?: string[]; features?: string[]; lines: (string | ArrayItem)[][]; notes?: string[] }} props
+ */
+export function arrayFlowSvg(props) {
+  const where = `<ArrayFlow${props.caption ? ` caption="${props.caption}"` : ''}>`;
+  onlyKeys(where, props, [...COMMON, 'lines', 'notes']);
+  const colors = palette(where, props);
+
+  const read = (item, what) => {
+    if (typeof item === 'string') {
+      const op = text(where, item, what);
+      return op.startsWith('→') ? { op, arrow: true, label: op.slice(1).trim() } : { op };
+    }
+    onlyKeys(where, item, ['name', 'values', 'vertical', 'rows', 'cols', 'shape', 'mark'], what);
+    const { values } = item;
+    const scalar = !Array.isArray(values);
+    const flat = scalar || !Array.isArray(values[0]);
+    if (!scalar && values.length === 0) throw new Error(`${where} の ${what} の values が空です。`);
+    if (item.vertical !== undefined && (scalar || !flat)) throw new Error(`${where} の ${what} の vertical は、1次元の配列にだけ書けます。`);
+    const grid = (scalar ? [[values]] : !flat ? values : item.vertical ? values.map((v) => [v]) : [values]).map((r, i) => {
+      if (!Array.isArray(r) || r.length === 0) throw new Error(`${where} の ${what} の values の${i + 1}行目が並びになっていません。`);
+      return r.map((v) => text(where, typeof v === 'number' ? String(v).replace('-', '−') : v, `${what} の values の${i + 1}行目`));
+    });
+    if (grid.some((r) => r.length !== grid[0].length)) throw new Error(`${where} の ${what} の values は、行ごとの数をそろえてください。`);
+    for (const [key, count] of [['rows', grid.length], ['cols', grid[0].length]]) {
+      if (item[key] !== undefined && list(where, item[key], `${what} の ${key}`).length !== count) {
+        throw new Error(`${where} の ${what} の ${key} は${count}つ書いてください（いまは${item[key].length}つ）。`);
+      }
+    }
+    /* 形は部品が数える。「…」で略した配列だけ、書き手が書く */
+    const omitted = grid.flat().includes('…');
+    const counted = scalar ? null : flat ? `(${values.length},)` : `(${grid.length}, ${grid[0].length})`;
+    if (omitted && item.shape === undefined) throw new Error(`${where} の ${what} は「…」で略しているので、shape に略す前の形を書いてください（例: shape: '(30, 2)'）。`);
+    if (!omitted && item.shape !== undefined) throw new Error(`${where} の ${what} の shape は書かないでください。略していない配列の形は、部品が数えて出します。`);
+    const { mark } = item;
+    if (mark !== undefined && mark !== true) {
+      onlyKeys(where, mark, ['rows', 'cols'], `${what} の mark`);
+      for (const [key, count] of [['rows', grid.length], ['cols', grid[0].length]]) {
+        for (const k of mark[key] ?? []) if (!(Number.isInteger(k) && k >= 1 && k <= count)) throw new Error(`${where} の ${what} の mark の ${key} は、1 から ${count} の番号で書いてください。`);
+      }
+    }
+    const marked = (r, c) => mark === true || (mark !== undefined && (mark.rows?.includes(r + 1) ?? true) && (mark.cols?.includes(c + 1) ?? true));
+    return { ...item, grid, marked, shape: omitted ? text(where, item.shape, `${what} の shape`) : counted };
+  };
+
+  /* 1つの配列の寸法。数の箱の真ん中を基準に、左右と上下に要る長さを出す */
+  const CELL_H = 26;
+  const FS_LABEL = 12.6; // 行・列の名前と形。問題文の中（幅が狭く、0.875倍になる）でも 11px を下回らない
+  const measure = (it, fs) => {
+    if (it.op !== undefined) {
+      const l = it.arrow ? (it.label ? line(it.label, Math.min(fs, 14), colors) : null) : line(it.op, 18, colors, { bold: true });
+      return { ...it, l, w: it.arrow ? 24 + (l ? l.w + 5 : 0) : l.w, up: 10, down: 10 };
+    }
+    const tone = colors.find((c) => c.name === it.name)?.tone ?? '';
+    const cells = it.grid.map((r) => r.map((v) => line(v, fs, [], { tone })));
+    const cols = it.cols?.map((t) => line(text(where, t, 'cols'), FS_LABEL, colors));
+    const rows = it.rows?.map((t) => line(text(where, t, 'rows'), FS_LABEL, colors));
+    const cw = Math.max(28, ...cells.flat().map((l) => l.w + 10), ...(cols ?? []).map((l) => l.w + 6));
+    const gw = cw * it.grid[0].length;
+    const gh = CELL_H * it.grid.length;
+    const name = it.name === undefined ? null : line(text(where, it.name, 'name'), 13.5, colors, { bold: true });
+    const shape = it.shape === null ? null : line(`形 ${it.shape}`, FS_LABEL, [], { tone: 'ink2' });
+    const over = Math.max(0, ((name?.w ?? 0) - gw) / 2, ((shape?.w ?? 0) - gw) / 2);
+    const left = Math.max(over, rows ? Math.max(...rows.map((l) => l.w)) + 5 : 0);
+    return { ...it, cells, cols, rows, cw, gw, gh, name, shape, left, w: left + gw + over, up: gh / 2 + (cols ? 17 : 0) + (name ? 20 : 0), down: gh / 2 + (shape ? 18 : 0) };
+  };
+
+  let s = '';
+  let y = 2;
+  const GAP = 8;
+  const all = list(where, props.lines, 'lines').map((ln, i) => list(where, ln, `lines[${i}]`).map((it, j) => read(it, `lines[${i}][${j}]`)));
+  all.forEach((items, i) => {
+    let row = null;
+    for (let fs = 15; !row; fs -= 0.5) {
+      if (fs < FS_MIN) throw new Error(`${where} の lines[${i}] が図の幅に入りません。途中で次の行に分けるか、行と列の名前を短くしてください。`);
+      const m = items.map((it) => measure(it, fs));
+      if (m.reduce((a, it) => a + it.w, 0) + GAP * (m.length - 1) <= W - 8) row = m;
+    }
+    let x = (W - row.reduce((a, it) => a + it.w, 0) - GAP * (row.length - 1)) / 2;
+    const cy = y + Math.max(...row.map((it) => it.up));
+    for (const it of row) {
+      if (it.op !== undefined) {
+        if (it.arrow) s += arrow(x, cy, x + 24, cy) + (it.l ? it.l.at(x + 29, cy + 5) : '');
+        else s += it.l.at(x, cy + 6);
+      } else {
+        const x1 = x + it.left;
+        const y1 = cy - it.gh / 2;
+        s += rect(x1, y1, it.gw, it.gh);
+        it.grid.forEach((r, j) => r.forEach((_, k) => {
+          if (it.marked(j, k)) s += rect(x1 + k * it.cw + 1.5, y1 + j * CELL_H + 1.5, it.cw - 3, CELL_H - 3, 'kit-fp__cell');
+        }));
+        for (let j = 1; j < it.grid.length; j++) s += `<line class="kit-fp__rule" x1="${n(x1 + 1)}" x2="${n(x1 + it.gw - 1)}" y1="${n(y1 + j * CELL_H)}" y2="${n(y1 + j * CELL_H)}"/>`;
+        for (let k = 1; k < it.grid[0].length; k++) s += `<line class="kit-fp__rule" x1="${n(x1 + k * it.cw)}" x2="${n(x1 + k * it.cw)}" y1="${n(y1 + 1)}" y2="${n(y1 + it.gh - 1)}"/>`;
+        it.cells.forEach((r, j) => r.forEach((l, k) => (s += l.at(x1 + (k + 0.5) * it.cw, y1 + j * CELL_H + 18, 'middle'))));
+        it.cols?.forEach((l, k) => (s += l.at(x1 + (k + 0.5) * it.cw, y1 - 6, 'middle')));
+        it.rows?.forEach((l, j) => (s += l.at(x1 - 5, y1 + j * CELL_H + 17, 'end')));
+        if (it.name) s += it.name.at(x1 + it.gw / 2, y1 - (it.cols ? 24 : 7), 'middle');
+        if (it.shape) s += it.shape.at(x1 + it.gw / 2, y1 + it.gh + 15, 'middle');
+      }
+      x += it.w + GAP;
+    }
+    y = cy + Math.max(...row.map((it) => it.down)) + 14;
+  });
+  y -= 14;
+  for (const note of props.notes ?? []) {
+    y += 20;
+    s += fit(where, text(where, note, 'notes'), 13, W - 8, colors).at(4, y);
+  }
+  checkPaletteUsed(where, colors);
+  const say = (it) => it.op ?? `${it.name ?? ''} ${it.grid.length > 1 && it.grid[0].length > 1 ? `[${it.grid.map((r) => `[${r.join(' ')}]`).join(' ')}]` : `[${it.grid.flat().join(' ')}]`}`.trim();
+  return svg(y + 8, s, all.map((ln) => ln.map(say).join(' ')).join(' '));
 }
 
 /* ============================================================
@@ -610,5 +739,6 @@ export const FIGURE_PARTS = {
   CalcFlow: calcFlowSvg,
   ChainRule: chainRuleSvg,
   ArrowTable: arrowTableSvg,
+  ArrayFlow: arrayFlowSvg,
   LineMove: checkLineMove,
 };
